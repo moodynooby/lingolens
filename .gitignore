@@ -1,0 +1,26 @@
+# Dependencies
+node_modules
+
+# Build output
+.output
+.wxt
+stats.html
+stats-*.json
+web-ext.config.ts
+
+# Editor and OS files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Logs and local environment
+*.log
+.env
+.env.*
+!.env.example

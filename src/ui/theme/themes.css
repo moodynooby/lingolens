@@ -1,0 +1,53 @@
+/*
+ * Semantic theme tokens.
+ *
+ * `light-dark()` lets the browser resolve the correct value from the active
+ * `color-scheme`, so the system theme needs no JavaScript and there is no
+ * flash of the wrong theme. Explicit themes only override `color-scheme`.
+ */
+:root,
+:host {
+  color-scheme: light dark;
+
+  --ll-bg: light-dark(oklch(98.5% 0.005 250), oklch(15.5% 0.015 250));
+  --ll-surface: light-dark(oklch(100% 0 0), oklch(20% 0.015 250));
+  --ll-surface-raised: light-dark(oklch(99% 0.004 250), oklch(23% 0.018 250));
+  --ll-surface-sunken: light-dark(oklch(96.5% 0.006 250), oklch(13.5% 0.012 250));
+
+  --ll-text: light-dark(oklch(20% 0.02 250), oklch(94% 0.008 250));
+  --ll-text-muted: light-dark(oklch(48% 0.02 250), oklch(72% 0.015 250));
+  --ll-text-subtle: light-dark(oklch(60% 0.015 250), oklch(60% 0.015 250));
+
+  --ll-border: light-dark(oklch(90% 0.008 250), oklch(30% 0.015 250));
+  --ll-border-strong: light-dark(oklch(82% 0.01 250), oklch(38% 0.018 250));
+
+  --ll-accent: light-dark(var(--ll-blue-600), var(--ll-blue-300));
+  --ll-accent-hover: light-dark(var(--ll-blue-700), var(--ll-blue-200));
+  --ll-accent-contrast: light-dark(oklch(99% 0 0), oklch(16% 0.015 250));
+
+  /* Text and glyphs placed on the fixed brand gradient. */
+  --ll-brand-contrast: oklch(99% 0 0);
+
+  --ll-danger: light-dark(var(--ll-red-600), var(--ll-red-300));
+  --ll-success: light-dark(var(--ll-green-600), var(--ll-green-300));
+
+  --ll-focus-ring: light-dark(oklch(62% 0.19 255 / 0.45), oklch(72% 0.16 255 / 0.55));
+  --ll-overlay: light-dark(oklch(20% 0.02 250 / 0.35), oklch(5% 0.01 250 / 0.6));
+
+  --ll-shadow-1:
+    0 1px 2px light-dark(oklch(20% 0.02 250 / 0.08), oklch(0% 0 0 / 0.35)),
+    0 1px 3px light-dark(oklch(20% 0.02 250 / 0.06), oklch(0% 0 0 / 0.3));
+  --ll-shadow-2:
+    0 8px 24px light-dark(oklch(20% 0.02 250 / 0.12), oklch(0% 0 0 / 0.45)),
+    0 2px 8px light-dark(oklch(20% 0.02 250 / 0.08), oklch(0% 0 0 / 0.35));
+}
+
+:root[data-theme="light"],
+:host([data-theme="light"]) {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"],
+:host([data-theme="dark"]) {
+  color-scheme: dark;
+}
