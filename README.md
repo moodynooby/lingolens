@@ -52,6 +52,7 @@ pnpm test
 src/
 ├─ entrypoints/          # Thin browser entrypoints
 │  ├─ background.ts      # Service worker / Firefox event page
+│  ├─ content.ts         # Runtime-registered no-op page/selection bootstrap
 │  ├─ popup/             # Popup Svelte app
 │  └─ options/           # Options Svelte app
 ├─ core/                 # Framework-agnostic domain logic
@@ -75,7 +76,7 @@ The boundaries matter:
 - `ui/` owns the design system and shared components; it never calls `browser.*`.
 - The background owns translation network calls and caching. Content scripts never call providers directly.
 
-The content-script entrypoint is intentionally not in the manifest yet. It will be added with the page-translation milestone, together with the permission strategy (user-gesture injection first, optional host access for auto-translate).
+The content-script entrypoint uses `registration: 'runtime'` with no manifest match patterns, so it is not injected anywhere by default and no broad host permissions are requested up front. The page-translation milestone will register it via `browser.scripting` on user gesture, or for sites with explicit host permission.
 
 ## Theming
 
