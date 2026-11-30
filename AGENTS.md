@@ -67,7 +67,7 @@ Before you ask for a merge, all of these must pass: `lint`, `typecheck`, `test`,
 
 **Cache keys include the engine.** `SchedulerWithCache`'s cache key does not include the engine, so the cache instance must. Always include engine, source language, and target language.
 
-**Manifest.** Firefox minimum is 140 (`strict_min_version`), and `data_collection_permissions` with `websiteContent` is required because page text is sent to providers. Host permissions are the exact provider hosts only. Do not add `<all_urls>`. Adding a host is a manifest change and a store review.
+**Manifest.** Firefox minimum is 140 (`strict_min_version`), and `data_collection_permissions` with `websiteContent` is required because page text is sent to providers. Host permissions are the exact provider hosts only. Do not add `<all_urls>`. Adding a host is a manifest change and a store review. `pnpm check:manifest` asserts both built manifests; expected permissions are `storage`, `activeTab`, `scripting`, plus `contextMenus` on Chrome or `menus` on Firefox. Update the checker in the same change as any intentional permission change.
 
 **Background listeners.** Register `browser.runtime`/messaging listeners synchronously at module top level. Do not register them after an `await` or inside `onInstalled`. Do not keep translation state only in module variables, because the MV3 worker can restart. The worker can stop after about 30 seconds idle.
 

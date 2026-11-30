@@ -59,7 +59,7 @@ src/
 │  ├─ messaging/         # Typed message contracts
 │  ├─ settings/          # Settings schema + typed storage
 │  └─ translation/       # Engine interface, Google/Bing/Yandex adapters, cache
-├─ features/             # DOM/browser-facing features (page translation)
+├─ features/             # DOM/browser features (page and selection translation)
 ├─ ui/
 │  ├─ components/        # Shared Svelte primitives
 │  └─ theme/             # Design tokens, themes, base styles
@@ -91,7 +91,7 @@ All tokens use the `--ll-` prefix so injected UI cannot collide with a host page
 
 Components must consume semantic tokens only. Raw values belong in `tokens.css`.
 
-For in-page UI, the plan is WXT's `createShadowRootUi` with `cssInjectionMode: 'ui'`. The theme stylesheet is injected into the shadow root and `data-theme` is set on the shadow host, so the same design system works inside hostile page styles.
+In-page UI (the selection popover) uses WXT's `createShadowRootUi` with `cssInjectionMode: 'ui'`. The theme stylesheet is injected into the shadow root and `data-theme` is set on the shadow host, so the same design system works inside hostile page styles.
 
 ## AI-ready translation architecture
 
