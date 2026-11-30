@@ -4,8 +4,6 @@
 
 LingoLens is a modern, cross-browser translation extension built from scratch. It is designed around a small, explicit codebase: typed settings, a single background service worker, isolated content-script UI, and a centralized design-token theme system.
 
-> Status: early scaffold. The UI shell, theme system, settings foundation, and build pipeline are in place. Translation engines and page/selection translation are the next milestones.
-
 ## Why a rewrite
 
 The old extension used Manifest V2, gulp, Babel, core-js polyfills, a persistent background page, and a large CSS framework. None of that is carried over here.
@@ -28,6 +26,8 @@ pnpm install
 pnpm dev              # Chrome dev build
 pnpm dev:firefox      # Firefox dev build
 ```
+
+Contributors and coding agents: read [`AGENTS.md`](AGENTS.md) for commands, architecture rules, and known gotchas.
 
 Production builds:
 
@@ -58,8 +58,8 @@ src/
 ├─ core/                 # Framework-agnostic domain logic
 │  ├─ messaging/         # Typed message contracts
 │  ├─ settings/          # Settings schema + typed storage
-│  └─ translation/       # Engine interface (implementations next)
-├─ features/             # DOM/browser-facing features (next milestones)
+│  └─ translation/       # Engine interface, Google/Bing/Yandex adapters, cache
+├─ features/             # DOM/browser-facing features (page translation)
 ├─ ui/
 │  ├─ components/        # Shared Svelte primitives
 │  └─ theme/             # Design tokens, themes, base styles
@@ -76,7 +76,7 @@ The boundaries matter:
 - `ui/` owns the design system and shared components; it never calls `browser.*`.
 - The background owns translation network calls and caching. Content scripts never call providers directly.
 
-The content-script entrypoint uses `registration: 'runtime'` with no manifest match patterns, so it is not injected anywhere by default and no broad host permissions are requested up front. The page-translation milestone will register it via `browser.scripting` on user gesture, or for sites with explicit host permission.
+The content-script entrypoint uses `registration: 'runtime'` with no manifest match patterns, so it is not injected anywhere by default and no broad host permissions are requested up front. Page translation injects it on demand with `browser.scripting.executeScript` from a user gesture.
 
 ## Theming
 
@@ -110,7 +110,7 @@ The background service worker owns the registry, batching, retries, and cache. A
 ## Roadmap
 
 1. Settings schema, typed storage, and i18n foundation
-2. Translation engine interface, Google/Bing/Yandex adapters, and cache
+2. Translation engine interface, Google/Bing/Yandex adapters, and cache (all keyless)
 3. Page translation: DOM walking, batching, restore, mutation observer
 4. Selection translation: shadow-root popover and context-menu/hotkey triggers
 5. Site rules, auto-translate permissions, and shortcuts
