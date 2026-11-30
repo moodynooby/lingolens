@@ -9,13 +9,18 @@ export default defineConfig({
   autoIcons: {
     baseIconPath: resolve('src/assets/icon.svg'),
   },
-  manifest: {
+  manifest: ({ browser }) => ({
     name: '__MSG_extName__',
     description: '__MSG_extDescription__',
     default_locale: 'en',
     // activeTab is granted by the popup click; scripting performs the on-demand
     // content-script injection. No broad host permissions in Phase 2.
-    permissions: ['storage', 'activeTab', 'scripting'],
+    permissions: [
+      'storage',
+      'activeTab',
+      'scripting',
+      browser === 'firefox' ? 'menus' : 'contextMenus',
+    ],
     // Exact provider hosts only: page text is sent to Google, Bing, or Yandex
     // from the background. Bing is the keyless web endpoint, bootstrap scrape
     // included. No broad host access until a site rule is enabled (Phase 4).
@@ -32,6 +37,12 @@ export default defineConfig({
     action: {
       default_title: 'LingoLens',
     },
+    commands: {
+      'translate-selection': {
+        suggested_key: { default: 'Alt+T' },
+        description: 'Translate selected text',
+      },
+    },
     browser_specific_settings: {
       gecko: {
         id: 'lingolens@moodynooby.github.io',
@@ -46,5 +57,5 @@ export default defineConfig({
       },
     },
     minimum_chrome_version: '123',
-  },
+  }),
 });
