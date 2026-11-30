@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 
 const ROOT = resolve(import.meta.dirname, '..');
 
-const EXPECTED_PERMISSIONS = ['storage', 'activeTab', 'scripting'];
+const BASE_PERMISSIONS = ['storage', 'activeTab', 'scripting'];
 const EXPECTED_HOST_PERMISSIONS = [
   'https://translate.googleapis.com/*',
   'https://translate.google.com/*',
@@ -17,8 +17,9 @@ const EXPECTED_FIREFOX_MIN_VERSION = '140.0';
 const REQUIRED_DATA_COLLECTION = 'websiteContent';
 
 const MANIFESTS = [
-  { label: 'Chrome', path: '.output/chrome-mv3/manifest.json' },
-  { label: 'Firefox', path: '.output/firefox-mv3/manifest.json' },
+  // Chrome exposes the menu API as contextMenus; Firefox calls it menus.
+  { label: 'Chrome', path: '.output/chrome-mv3/manifest.json', menuPermission: 'contextMenus' },
+  { label: 'Firefox', path: '.output/firefox-mv3/manifest.json', menuPermission: 'menus' },
 ];
 
 const problems = [];
@@ -98,7 +99,10 @@ for (const target of MANIFESTS) {
   const { manifest, text } = loaded;
   const where = `${target.label} (${target.path})`;
 
-  expectItems(where, 'permissions', manifest.permissions, EXPECTED_PERMISSIONS);
+  expectItems(where, 'permissions', manifest.permissions, [
+    ...BASE_PERMISSIONS,
+    target.menuPermission,
+  ]);
   expectItems(where, 'host_permissions', manifest.host_permissions, EXPECTED_HOST_PERMISSIONS);
   expectItems(
     where,
