@@ -1,0 +1,13 @@
+/*
+ * Shadow-host styles for the selection popover.
+ *
+ * WXT already applies `all: initial` to the host. The card itself lives in
+ * Popover.svelte so page styles cannot reach it. Only custom properties
+ * (the --ll-* tokens) cross the shadow boundary.
+ */
+:host {
+  all: initial;
+  font-family: var(--ll-font-sans);
+  color: var(--ll-text);
+  pointer-events: none;
+}
