@@ -10,16 +10,18 @@ let {
   type = 'button',
   disabled = false,
   children,
+  onclick,
 }: {
   variant?: Variant;
   size?: Size;
   type?: 'button' | 'submit' | 'reset';
   disabled?: boolean;
   children?: Snippet;
+  onclick?: (event: MouseEvent) => void;
 } = $props();
 </script>
 
-<button {type} {disabled} class="button {variant} {size}">
+<button {type} {disabled} {onclick} class="button {variant} {size}">
   {@render children?.()}
 </button>
 

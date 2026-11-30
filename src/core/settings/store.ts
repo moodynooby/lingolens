@@ -1,5 +1,5 @@
 import { storage } from '#imports';
-import { defaultSettings, type Settings } from './schema';
+import { defaultSettings, normalizeSettings, type Settings } from './schema';
 
 /**
  * The single source of truth for user settings.
@@ -9,4 +9,30 @@ import { defaultSettings, type Settings } from './schema';
  */
 export const settings = storage.defineItem<Settings>('local:settings', {
   fallback: defaultSettings,
+  version: 2,
+  migrations: {
+    // v1 -> v2: add `selectionTranslation` and `siteRules`, drop retired engines.
+    2: (oldValue: unknown) => normalizeSettings(oldValue),
+  },
 });
+
+let updateQueue: Promise<unknown> = Promise.resolve();
+
+/**
+ * Apply a settings patch without losing concurrent writes.
+ *
+ * `getValue` + `setValue` is a read-modify-write race when two contexts update
+ * settings at once, so every write is serialized through this queue.
+ */
+export function updateSettings(patch: Partial<Settings>): Promise<Settings> {
+  const run = updateQueue.then(async () => {
+    const current = await settings.getValue();
+    const next = normalizeSettings({ ...current, ...patch });
+    await settings.setValue(next);
+    return next;
+  });
+
+  // Keep the queue alive even if one update fails.
+  updateQueue = run.catch(() => {});
+  return run;
+}

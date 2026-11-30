@@ -6,9 +6,17 @@ tagline: Smart translate web pages
 popup:
   currentPage: Current page
   readyTitle: Ready to translate
-  readyBody: Page translation is the next feature to wire up.
-  translatePage: Translate page
-  restoreOriginal: Restore original
+  readyBody: Translate the text on this page without leaving it.
+  translate: Translate
+  restore: Restore
+  translating: Translating…
+  translated: Page translated
+  idle: Ready to translate
+  error: Translation failed
+  progress: Translated
+  restricted: This page cannot be translated. Open a normal website and try again.
+  retry: Try again
+  reloadPage: Reload the page, then try again.
   settings: Settings
 
 options:

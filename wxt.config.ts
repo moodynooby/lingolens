@@ -13,18 +13,33 @@ export default defineConfig({
     name: '__MSG_extName__',
     description: '__MSG_extDescription__',
     default_locale: 'en',
-    permissions: ['storage'],
+    // activeTab is granted by the popup click; scripting performs the on-demand
+    // content-script injection. No broad host permissions in Phase 2.
+    permissions: ['storage', 'activeTab', 'scripting'],
+    // Exact provider hosts only: page text is sent to Google, Bing, or Yandex
+    // from the background. Bing is the keyless web endpoint, bootstrap scrape
+    // included. No broad host access until a site rule is enabled (Phase 4).
+    host_permissions: [
+      'https://translate.googleapis.com/*',
+      'https://translate.google.com/*',
+      'https://www.bing.com/*',
+      'https://translate.yandex.net/*',
+      'https://translate.yandex.ru/*',
+    ],
     action: {
       default_title: 'LingoLens',
     },
     browser_specific_settings: {
       gecko: {
         id: 'lingolens@moodynooby.github.io',
-        strict_min_version: '128.0',
-        // Update to ["websiteContent"] when translation network calls land.
+        strict_min_version: '140.0',
+        // Page text now leaves the device, so AMO requires the disclosure.
         data_collection_permissions: {
-          required: ['none'],
+          required: ['websiteContent'],
         },
+      },
+      gecko_android: {
+        strict_min_version: '142.0',
       },
     },
     minimum_chrome_version: '123',

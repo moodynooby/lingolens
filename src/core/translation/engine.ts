@@ -4,6 +4,8 @@ export interface TranslationRequest {
   texts: string[];
   from: string;
   to: string;
+  /** Cancellation group, supplied by the caller. */
+  context?: string;
 }
 
 export interface TranslationResult {
@@ -21,5 +23,8 @@ export interface TranslationResult {
 export interface TranslationEngine {
   readonly id: EngineId;
   readonly label: string;
+  readonly supportsAutoFrom: boolean;
   translate(request: TranslationRequest): Promise<TranslationResult>;
+  cancel?(context: string): Promise<void>;
+  clearCache?(): Promise<void>;
 }
