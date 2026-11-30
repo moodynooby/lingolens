@@ -26,6 +26,9 @@ export default defineConfig({
       'https://translate.yandex.net/*',
       'https://translate.yandex.ru/*',
     ],
+    // Granted per origin from a user gesture, for sites the user adds to a
+    // site rule. Never requested on load, and never `<all_urls>` as required.
+    optional_host_permissions: ['*://*/*'],
     action: {
       default_title: 'LingoLens',
     },
