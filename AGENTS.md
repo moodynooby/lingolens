@@ -16,6 +16,7 @@ pnpm typecheck        # wxt prepare + svelte-check
 pnpm test             # vitest run
 pnpm build            # .output/chrome-mv3
 pnpm build:firefox    # .output/firefox-mv3
+pnpm check:manifest   # asserts both built manifests (permissions, hosts, version)
 ```
 
 Before you ask for a merge, all of these must pass: `lint`, `typecheck`, `test`, `build`, `build:firefox`. Do not disable lint rules to get a pass.
