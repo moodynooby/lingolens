@@ -7,6 +7,7 @@ import { createEngineRegistry } from '@/core/translation/engines';
 import { TranslationError, toErrorPayload } from '@/core/translation/errors';
 import { TranslationService } from '@/core/translation/service';
 import { ensureContentScript } from '@/features/page-translation/inject';
+import { autoTranslateTab } from '@/features/site-rules/auto-translate';
 
 /** The only place that performs provider network calls. */
 const service = new TranslationService(createEngineRegistry());
@@ -126,6 +127,13 @@ export default defineBackground(() => {
   });
   browser.commands?.onCommand?.addListener((command) => {
     void handleCommand(command);
+  });
+
+  // Auto-translate reads `tab.url` through existing host permissions, never the
+  // `tabs` permission; pages without a grant simply report no URL.
+  browser.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+    if (changeInfo.status !== 'complete') return;
+    void autoTranslateTab(tabId, tab.url);
   });
 
   // Page requests are fire-and-confirm: the popup polls `page.getStatus`.
