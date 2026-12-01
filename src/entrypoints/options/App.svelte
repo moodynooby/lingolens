@@ -105,7 +105,10 @@ async function addSiteRule(): Promise<void> {
     sitePattern = '';
     return;
   }
-  const nextRules: SiteRule[] = [...settings.siteRules, { id: crypto.randomUUID(), pattern, mode: siteMode }];
+  const nextRules: SiteRule[] = [
+    ...settings.siteRules,
+    { id: crypto.randomUUID(), pattern, mode: siteMode },
+  ];
   await patch({ siteRules: nextRules });
   sitePattern = '';
   if (siteMode === 'always') {
