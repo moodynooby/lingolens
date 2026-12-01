@@ -34,6 +34,51 @@ options:
   designPreview: Design preview
   designPreviewBody: Shared components consume semantic theme tokens only.
   comingSoon: This section will be implemented in the next milestone.
+  generalDescription: Default languages and translation engine.
+  sourceLanguage: Source language
+  targetLanguage: Target language
+  engine: Engine
+  engineNames:
+    google: Google
+    bing: Bing
+    yandex: Yandex
+  autoDetect: Auto detect
+  translationDescription: Control how LingoLens translates content.
+  autoTranslate: Auto-translate pages
+  autoTranslateDescription: Automatically translate pages that match an always-translate site rule.
+  selectionTranslation: Selection translation
+  selectionTranslationDescription: Show a translate button when you select text on a page.
+  sitesDescription: Choose which sites are always or never translated automatically.
+  addSiteRule: Add site rule
+  sitePattern: Site pattern
+  sitePatternPlaceholder: example.com or *.example.com
+  siteBehavior: Behavior
+  alwaysTranslate: Always translate
+  neverTranslate: Never translate
+  removeSiteRule: Remove
+  noSiteRules: No site rules yet.
+  grantPermission: Grant permission
+  revokePermission: Revoke permission
+  permissionGranted: Permission granted
+  permissionNeeded: Permission needed
+  permissionNotNeeded: No permission needed
+  invalidPattern: Enter a valid hostname pattern like example.com or *.example.com.
+  languagePreferences: Language preferences
+  manageShortcuts: Manage shortcuts
+  themeDescription: Choose how LingoLens looks.
+  shortcutsDescription: Keyboard shortcuts for LingoLens actions.
+  openShortcutSettings: Open browser shortcut settings
+  shortcutNotConfigurable: Your browser does not allow extensions to open shortcut settings here.
+  noShortcuts: No shortcuts available.
+  ruleBehavior: Behavior
+  clearCache: Clear translation cache
+  clearCacheDescription: Remove cached translations for all engines.
+  clearCacheAction: Clear cache
+  aboutDescription: About this extension.
+  version: Version
+  homepage: Homepage
+  privacy: Privacy
+  reportIssue: Report issue
   buttons: Buttons
   primary: Primary
   secondary: Secondary
@@ -41,6 +86,9 @@ options:
   danger: Danger
   switchExample: Example switch
   switchDescription: Toggles are themed from the same token set.
+
+common:
+  loading: Loading…
 
 selection:
   title: Translation
