@@ -2,6 +2,7 @@ import { i18n } from '#i18n';
 import { browser, defineBackground } from '#imports';
 import type { RequestResult } from '@/core/messaging/contracts';
 import { messenger } from '@/core/messaging/messenger';
+import { engineIds } from '@/core/settings/schema';
 import { settings } from '@/core/settings/store';
 import { createEngineRegistry } from '@/core/translation/engines';
 import { TranslationError, toErrorPayload } from '@/core/translation/errors';
@@ -157,6 +158,16 @@ export default defineBackground(() => {
     try {
       await ensureContentScript(tabId);
       await messenger.sendMessage('page.restore', undefined, tabId);
+      return { ok: true } satisfies RequestResult;
+    } catch (error) {
+      return { ok: false, error: toErrorPayload(error) } satisfies RequestResult;
+    }
+  });
+
+  messenger.onMessage('cache.clear', async ({ data }) => {
+    try {
+      const ids = data.engine ? [data.engine] : [...engineIds];
+      await Promise.all(ids.map((id) => service.clearCache(id)));
       return { ok: true } satisfies RequestResult;
     } catch (error) {
       return { ok: false, error: toErrorPayload(error) } satisfies RequestResult;
