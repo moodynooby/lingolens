@@ -1,0 +1,41 @@
+import { messenger } from '@/core/messaging/messenger';
+import type { Settings } from '@/core/settings/schema';
+import { settings } from '@/core/settings/store';
+import { ensureContentScript } from '@/features/page-translation/inject';
+import { shouldAutoTranslate } from './decide';
+
+/** Browser side effects, injected so the decision path stays testable. */
+export interface AutoTranslateDeps {
+  getSettings: () => Promise<Settings>;
+  ensureContentScript: (tabId: number) => Promise<void>;
+  sendTranslate: (tabId: number) => Promise<unknown>;
+}
+
+const defaultDeps: AutoTranslateDeps = {
+  getSettings: () => settings.getValue(),
+  ensureContentScript,
+  sendTranslate: (tabId) => messenger.sendMessage('page.translate', undefined, tabId),
+};
+
+/**
+ * Translate `url` automatically when the user's site rules ask for it.
+ *
+ * Never throws: this runs from `tabs.onUpdated`, where a rejected listener is
+ * unhandled and the tab may not be scriptable yet.
+ */
+export async function autoTranslateTab(
+  tabId: number,
+  url: string | undefined,
+  deps: AutoTranslateDeps = defaultDeps,
+): Promise<void> {
+  if (!url) return;
+
+  try {
+    const current = await deps.getSettings();
+    if (!shouldAutoTranslate(current, url)) return;
+    await deps.ensureContentScript(tabId);
+    await deps.sendTranslate(tabId);
+  } catch (error) {
+    if (import.meta.env.DEV) console.warn('[LingoLens] auto-translate failed', error);
+  }
+}
