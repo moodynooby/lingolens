@@ -1,12 +1,31 @@
 import { resolve } from 'node:path';
 import { defineConfig } from 'wxt';
+import { detectBrowsers, hasDisplay, webExtConfig } from './scripts/dev/browser.ts';
 import { localesPlugin } from './scripts/vite-plugin-locales.mjs';
+
+// Resolve the browser and the load-unpacked switches once, at config time, so
+// `pnpm dev` works on a fresh machine without hand-editing paths. Chrome 137+
+// needs the extra flag or it starts with no extension installed. Without a
+// display the browser is not started at all, which keeps `pnpm dev` usable
+// from an agent shell or CI.
+const detected = detectBrowsers();
+const devBrowser = webExtConfig(detected, { display: hasDisplay() });
+const profileRoot = resolve('.dev');
 
 export default defineConfig({
   srcDir: 'src',
   manifestVersion: 3,
   modules: ['@wxt-dev/module-svelte', '@wxt-dev/auto-icons', '@wxt-dev/i18n/module'],
   imports: false,
+  webExt: {
+    ...devBrowser,
+    ...(devBrowser.chromiumProfile
+      ? { chromiumProfile: resolve(profileRoot, 'chrome-profile') }
+      : {}),
+    ...(devBrowser.firefoxProfile
+      ? { firefoxProfile: resolve(profileRoot, 'firefox-profile') }
+      : {}),
+  },
   vite: () => ({ plugins: [localesPlugin()] }),
   autoIcons: {
     baseIconPath: resolve('src/assets/icon.svg'),

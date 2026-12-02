@@ -7,10 +7,18 @@ node_modules
 stats.html
 stats-*.json
 web-ext.config.ts
+coverage
+
+# Dev browser profiles (pnpm dev reuses these between runs)
+.dev
+
+# Local agent workspace (plans, scratch output)
+.hermes
 
 # Editor and OS files
 .vscode/*
 !.vscode/extensions.json
+!.vscode/settings.json
 .idea
 .DS_Store
 *.suo

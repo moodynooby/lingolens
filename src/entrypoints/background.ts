@@ -1,5 +1,5 @@
 import { browser, defineBackground } from '#imports';
-import { t } from '@/core/i18n';
+import { getResolvedLocale, setUiLanguage, t } from '@/core/i18n';
 import type { RequestResult } from '@/core/messaging/contracts';
 import { messenger } from '@/core/messaging/messenger';
 import { engineIds } from '@/core/settings/schema';
@@ -56,6 +56,36 @@ function createSelectionMenu(): void {
   }
 }
 
+/** Locale the current menu title was built with; menus are immutable once created. */
+let menuLocale: string | null = null;
+
+function refreshSelectionMenu(): void {
+  if (!menus) return;
+  const locale = getResolvedLocale();
+  if (locale === menuLocale) return;
+  menuLocale = locale;
+
+  try {
+    menus.removeAll(() => createSelectionMenu());
+  } catch {
+    createSelectionMenu();
+  }
+}
+
+/**
+ * The worker has no `<html>` to localize, but `t()` calls here (the context
+ * menu title) still need the user's language, which defaults to English.
+ */
+async function syncInterfaceLanguage(): Promise<void> {
+  try {
+    const current = await settings.getValue();
+    setUiLanguage(current.uiLanguage);
+  } catch {
+    // Storage unavailable: keep the default locale rather than failing startup.
+  }
+  refreshSelectionMenu();
+}
+
 async function translateSelectionInTab(tabId: number, text: string): Promise<void> {
   try {
     await ensureContentScript(tabId);
@@ -104,10 +134,16 @@ async function activeTabId(): Promise<number | undefined> {
 }
 
 export default defineBackground(() => {
-  browser.runtime.onInstalled.addListener(() => {
-    console.info('[LingoLens] extension installed');
+  // Registered synchronously, then resolved before the menu is first built.
+  void syncInterfaceLanguage();
+  settings.watch(() => void syncInterfaceLanguage());
+
+  browser.runtime.onInstalled.addListener(async () => {
+    if (import.meta.env.DEV) console.info('[LingoLens] extension installed');
+    await syncInterfaceLanguage();
+    if (!menus) return;
     try {
-      menus?.removeAll(() => createSelectionMenu());
+      menus.removeAll(() => createSelectionMenu());
     } catch {
       createSelectionMenu();
     }

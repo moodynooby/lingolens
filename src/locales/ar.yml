@@ -44,18 +44,19 @@ options:
   selectionTranslation: ترجمة الاختيار
   selectionTranslationDescription: عند تحديد النص، يظهر زر الترجمة.
   sitesDescription: تحكم في المواقع التي تُترجم دائماً أو لا تُترجم أبداً.
-  addSiteRule: Add site rule
-  sitePattern: Site pattern
-  sitePatternPlaceholder: "example.com or *.example.com"
-  alwaysTranslate: Always translate
-  neverTranslate: Never translate
-  removeSiteRule: Remove
-  noSiteRules: No site rules yet.
+  addSiteRule: إضافة قاعدة موقع
+  sitePattern: نمط الموقع
+  sitePatternPlaceholder: example.com أو *.example.com
+  alwaysTranslate: الترجمة دائمًا
+  neverTranslate: عدم الترجمة أبدًا
+  removeSiteRule: إزالة
+  noSiteRules: لا توجد قواعد مواقع بعد.
   grantPermission: منح إذن
   revokePermission: إلغاء الإذن
   invalidPattern: "أدخل نمط اسم مضيف صالح مثل example.com أو *.example.com"
   languagePreferences: تفضيلات اللغة
   manageShortcuts: إدارة الاختصارات
+  shortcutsUnavailable: لا يسمح هذا المتصفح للإضافات بفتح إعدادات الاختصارات. الاختصارات مذكورة أدناه.
   themeDescription: اختار شكل LingoLens.
   shortcutsDescription: تتم إدارة اختصارات لوحة المفاتيح بواسطة المتصفح.
   noShortcuts: لا توجد اختصارات متاحة.
@@ -63,7 +64,7 @@ options:
   clearCache: مسح ذاكرة الترجمة
   clearCacheDescription: مسح ذاكرة الترجمة لجميع المحركات.
   clearCacheAction: مسح ذاكرة
-  aboutDescription: LingoLens translates pages and selected text privately in your browser.
+  aboutDescription: يترجم LingoLens الصفحات والنص المحدد بخصوصية داخل متصفحك.
   version: نسخة
   homepage: صفحة رئيسية
   privacy: خصوصية

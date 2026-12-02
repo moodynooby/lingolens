@@ -22,3 +22,12 @@ export async function requestOriginPermission(pattern: string): Promise<boolean>
     return false;
   }
 }
+
+/** Drop a previously granted host permission. Resolves false if none was held. */
+export async function removeOriginPermission(pattern: string): Promise<boolean> {
+  try {
+    return await browser.permissions.remove({ origins: [pattern] });
+  } catch {
+    return false;
+  }
+}

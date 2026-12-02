@@ -24,12 +24,21 @@
   --ll-accent: light-dark(var(--ll-blue-600), var(--ll-blue-300));
   --ll-accent-hover: light-dark(var(--ll-blue-700), var(--ll-blue-200));
   --ll-accent-contrast: light-dark(oklch(99% 0 0), oklch(16% 0.015 250));
+  /* Tinted accent surface for the selected navigation item. */
+  --ll-accent-subtle: color-mix(in oklab, var(--ll-accent) 14%, transparent);
 
   /* Text and glyphs placed on the fixed brand gradient. */
   --ll-brand-contrast: oklch(99% 0 0);
 
   --ll-danger: light-dark(var(--ll-red-600), var(--ll-red-300));
+  --ll-danger-surface: light-dark(var(--ll-red-100), var(--ll-red-900));
+  --ll-danger-border: light-dark(var(--ll-red-200), var(--ll-red-600));
   --ll-success: light-dark(var(--ll-green-600), var(--ll-green-300));
+  --ll-success-surface: light-dark(var(--ll-green-100), var(--ll-green-900));
+  --ll-success-border: light-dark(var(--ll-green-200), var(--ll-green-600));
+  --ll-warning: light-dark(var(--ll-amber-700), var(--ll-amber-300));
+  --ll-warning-surface: light-dark(var(--ll-amber-100), var(--ll-amber-900));
+  --ll-warning-border: light-dark(var(--ll-amber-200), var(--ll-amber-700));
 
   --ll-focus-ring: light-dark(oklch(62% 0.19 255 / 0.45), oklch(72% 0.16 255 / 0.55));
   --ll-overlay: light-dark(oklch(20% 0.02 250 / 0.35), oklch(5% 0.01 250 / 0.6));

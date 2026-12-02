@@ -1,6 +1,7 @@
 import '@/ui/theme/index.css';
 import '@/features/selection-translation/selection.css';
 import { defineContentScript } from '#imports';
+import { setUiLanguage } from '@/core/i18n';
 import { messenger } from '@/core/messaging/messenger';
 import { settings } from '@/core/settings/store';
 import { PageTranslationController } from '@/features/page-translation/controller';
@@ -35,6 +36,7 @@ export default defineContentScript({
         };
       },
       sendBatch: (request) => messenger.sendMessage('translation.batch', request),
+      sendCancel: (context) => messenger.sendMessage('translation.cancel', { context }),
     });
 
     const selection = new SelectionTranslationController({
@@ -49,7 +51,13 @@ export default defineContentScript({
         };
       },
       sendBatch: (request) => messenger.sendMessage('translation.batch', request),
+      sendCancel: (context) => messenger.sendMessage('translation.cancel', { context }),
     });
+
+    // The popover lives in this content script, so the UI locale has to be set
+    // here too; the popup only localizes itself.
+    void settings.getValue().then((value) => setUiLanguage(value.uiLanguage));
+    ctx.onInvalidated(settings.watch((value) => setUiLanguage(value.uiLanguage)));
 
     selection.init(ctx);
 

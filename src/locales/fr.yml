@@ -1,5 +1,5 @@
 extName: LingoLens – Traduit les pages web intelligemment
-extDescription: "Traduit les pages web et le texte sélectionné avec une extension de navigateur propre, rapide et IA-ready."
+extDescription: Traduit les pages web et le texte sélectionné avec une extension de navigateur propre, rapide et prête pour l'IA.
 appName: LingoLens
 
 popup:
@@ -44,18 +44,19 @@ options:
   selectionTranslation: Traduction de sélection
   selectionTranslationDescription: Afficher un bouton de traduction lors de la sélection de texte.
   sitesDescription: Contrôlez quels sites sont toujours ou jamais traduits.
-  addSiteRule: Add site rule
-  sitePattern: Site pattern
-  sitePatternPlaceholder: "example.com or *.example.com"
-  alwaysTranslate: Always translate
-  neverTranslate: Never translate
-  removeSiteRule: Remove
-  noSiteRules: No site rules yet.
+  addSiteRule: Ajouter une règle de site
+  sitePattern: Motif du site
+  sitePatternPlaceholder: example.com ou *.example.com
+  alwaysTranslate: Toujours traduire
+  neverTranslate: Ne jamais traduire
+  removeSiteRule: Supprimer
+  noSiteRules: Aucune règle de site pour l'instant.
   grantPermission: Accorder la permission
   revokePermission: Révoquer la permission
   invalidPattern: "Entrez un modèle de nom d'hôte valide comme example.com ou *.example.com"
   languagePreferences: Préférences linguistiques
   manageShortcuts: Gérer les raccourcis
+  shortcutsUnavailable: Ce navigateur n'autorise pas les extensions à ouvrir ses réglages de raccourcis. Les raccourcis sont listés ci-dessous.
   themeDescription: "Choisissez l'apparence de LingoLens."
   shortcutsDescription: Les raccourcis clavier sont gérés par votre navigateur.
   noShortcuts: Aucun raccourci disponible.

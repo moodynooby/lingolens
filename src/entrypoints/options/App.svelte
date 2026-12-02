@@ -12,14 +12,19 @@ import {
   type UiLanguage,
 } from '@/core/settings/schema';
 import { getLanguageLabel, languageOptions } from '@/core/translation/languages';
-import { normalizeSitePattern, SitePatternError } from '@/features/site-rules/normalize';
+import { validateSitePattern } from '@/features/site-rules/normalize';
+import {
+  hasOriginPermission,
+  removeOriginPermission,
+  requestOriginPermission,
+} from '@/features/site-rules/permissions';
 import Button from '@/ui/components/Button.svelte';
 import Field from '@/ui/components/Field.svelte';
 import Logo from '@/ui/components/Logo.svelte';
 import Select from '@/ui/components/Select.svelte';
 import Switch from '@/ui/components/Switch.svelte';
 import ThemeToggle from '@/ui/components/ThemeToggle.svelte';
-import { applyDocumentLanguage, supportedUiLocales, t } from '@/ui/i18n.svelte';
+import { applyDocumentLanguage, getResolvedLocale, supportedUiLocales, t } from '@/ui/i18n.svelte';
 import { settingsStore } from '@/ui/stores/settings';
 
 type Section = 'general' | 'appearance' | 'translation' | 'sites' | 'shortcuts' | 'about';
@@ -33,6 +38,7 @@ let siteMode = $state<SiteRuleMode>('always');
 let siteError = $state('');
 let commands = $state<{ name?: string; description?: string; shortcut?: string }[]>([]);
 let clearingCache = $state(false);
+let shortcutNotice = $state('');
 
 const sections: { id: Section; label: () => string }[] = [
   { id: 'general', label: () => t('options.general') },
@@ -69,9 +75,21 @@ const uiLanguageOptions = $derived([
   { value: 'browser', label: t('options.uiLanguageBrowser') },
   ...supportedUiLocales().map((code) => ({
     value: code,
-    label: getLanguageLabel(code.replace('_', '-')),
+    // Names follow the active interface language, not the browser's.
+    label: getLanguageLabel(code.replace('_', '-'), getResolvedLocale().replace('_', '-')),
   })),
 ]);
+
+/** `#sites` and friends deep-link from the popup's shortcuts fallback. */
+function sectionFromHash(): Section | null {
+  const id = location.hash.replace('#', '') as Section;
+  return sections.some((section) => section.id === id) ? id : null;
+}
+
+function selectSection(id: Section): void {
+  activeSection = id;
+  history.replaceState(null, '', `#${id}`);
+}
 
 async function refreshPermissions(rules: SiteRule[]): Promise<void> {
   const origins = rules.filter((r) => r.mode === 'always').map((r) => r.pattern);
@@ -81,10 +99,7 @@ async function refreshPermissions(rules: SiteRule[]): Promise<void> {
     return;
   }
   const entries = await Promise.all(
-    unique.map(
-      async (origin) =>
-        [origin, await browser.permissions.contains({ origins: [origin] })] as const,
-    ),
+    unique.map(async (origin) => [origin, await hasOriginPermission(origin)] as const),
   );
   permissionState = Object.fromEntries(entries);
 }
@@ -97,13 +112,9 @@ async function addSiteRule(): Promise<void> {
   siteError = '';
   let pattern: string;
   try {
-    pattern = normalizeSitePattern(sitePattern);
-  } catch (error) {
-    if (error instanceof SitePatternError) {
-      siteError = t('options.invalidPattern');
-    } else {
-      siteError = t('options.invalidPattern');
-    }
+    pattern = validateSitePattern(sitePattern);
+  } catch {
+    siteError = t('options.invalidPattern');
     return;
   }
   if (
@@ -118,12 +129,12 @@ async function addSiteRule(): Promise<void> {
     ...settings.siteRules,
     { id: crypto.randomUUID(), pattern, mode: siteMode },
   ];
+  // Ask while the click gesture is still active, then persist either way: a
+  // denied grant leaves the rule visible with a "Grant permission" button.
+  if (siteMode === 'always') await requestOriginPermission(pattern);
   await patch({ siteRules: nextRules });
   sitePattern = '';
-  if (siteMode === 'always') {
-    await browser.permissions.request({ origins: [pattern] });
-    await refreshPermissions(nextRules);
-  }
+  await refreshPermissions(nextRules);
 }
 
 async function removeSiteRule(rule: SiteRule): Promise<void> {
@@ -135,12 +146,12 @@ async function removeSiteRule(rule: SiteRule): Promise<void> {
 }
 
 async function requestPermission(pattern: string): Promise<void> {
-  await browser.permissions.request({ origins: [pattern] });
+  await requestOriginPermission(pattern);
   await refreshPermissions(settings.siteRules);
 }
 
 async function revokePermission(pattern: string): Promise<void> {
-  await browser.permissions.remove({ origins: [pattern] });
+  await removeOriginPermission(pattern);
   await refreshPermissions(settings.siteRules);
 }
 
@@ -154,10 +165,12 @@ async function clearCache(): Promise<void> {
 }
 
 async function openShortcuts(): Promise<void> {
+  shortcutNotice = '';
   try {
     await browser.tabs.create({ url: 'chrome://extensions/shortcuts' });
   } catch {
-    // Not all browsers support this URL; commands are still listed below.
+    // Firefox rejects this URL; the list below stays the source of truth.
+    shortcutNotice = t('options.shortcutsUnavailable');
   }
 }
 
@@ -172,11 +185,23 @@ onMount(() => {
     ready = true;
   });
 
+  const fromHash = sectionFromHash();
+  if (fromHash) activeSection = fromHash;
+
+  const onHashChange = () => {
+    const next = sectionFromHash();
+    if (next) activeSection = next;
+  };
+  window.addEventListener('hashchange', onHashChange);
+
   void browser.commands.getAll().then((result) => {
     commands = result;
   });
 
-  return unsub;
+  return () => {
+    window.removeEventListener('hashchange', onHashChange);
+    unsub();
+  };
 });
 </script>
 
@@ -197,7 +222,7 @@ onMount(() => {
           class="nav-item"
           class:active={activeSection === section.id}
           aria-current={activeSection === section.id ? 'page' : undefined}
-          onclick={() => (activeSection = section.id)}
+          onclick={() => selectSection(section.id)}
         >
           {section.label()}
         </button>
@@ -317,16 +342,17 @@ onMount(() => {
               void addSiteRule();
             }}
           >
-            <Field label={t('options.sitePattern')}>
-              <input
-                class="text-input"
-                type="text"
-                placeholder={t('options.sitePatternPlaceholder')}
-                bind:value={sitePattern}
-              />
+            <Field label={t('options.sitePattern')} for="site-pattern">
+            <input
+            id="site-pattern"
+            class="text-input"
+            type="text"
+            placeholder={t('options.sitePatternPlaceholder')}
+            bind:value={sitePattern}
+            />
             </Field>
-            <Field label={t('options.ruleBehavior')}>
-              <select class="text-input" bind:value={siteMode}>
+            <Field label={t('options.ruleBehavior')} for="site-mode">
+            <select id="site-mode" class="text-input" bind:value={siteMode}>
                 <option value="always">{t('options.alwaysTranslate')}</option>
                 <option value="never">{t('options.neverTranslate')}</option>
               </select>
@@ -399,7 +425,10 @@ onMount(() => {
         </header>
 
         <div class="card">
-          {#if commands.length === 0}
+        {#if shortcutNotice}
+        <p class="muted" role="status">{shortcutNotice}</p>
+        {/if}
+        {#if commands.length === 0}
             <p class="muted">{t('options.noShortcuts')}</p>
           {:else}
             <ul class="shortcut-list">
@@ -435,7 +464,7 @@ onMount(() => {
           <div class="divider"></div>
           <div class="row">
             <span class="row-label">{t('options.homepage')}</span>
-            <a class="link" href="https://github.com/lingolens/lingolens" target="_blank" rel="noreferrer">
+            <a class="link" href="https://github.com/moodynooby/lingolens" target="_blank" rel="noreferrer">
               GitHub
             </a>
           </div>
@@ -444,7 +473,7 @@ onMount(() => {
             <span class="row-label">{t('options.privacy')}</span>
             <a
               class="link"
-              href="https://github.com/lingolens/lingolens/blob/main/PRIVACY.md"
+              href="https://github.com/moodynooby/lingolens/blob/main/PRIVACY.md"
               target="_blank"
               rel="noreferrer"
             >
@@ -456,7 +485,7 @@ onMount(() => {
             <span class="row-label">{t('options.reportIssue')}</span>
             <a
               class="link"
-              href="https://github.com/lingolens/lingolens/issues/new/choose"
+              href="https://github.com/moodynooby/lingolens/issues/new/choose"
               target="_blank"
               rel="noreferrer"
             >
@@ -468,7 +497,7 @@ onMount(() => {
             <span class="row-label">{t('options.improveTranslation')}</span>
             <a
               class="link"
-              href="https://github.com/lingolens/lingolens/blob/main/CONTRIBUTING.md#improve-translations"
+              href="https://github.com/moodynooby/lingolens/blob/main/CONTRIBUTING.md#improve-translations"
               target="_blank"
               rel="noreferrer"
             >
@@ -493,7 +522,7 @@ onMount(() => {
     flex-direction: column;
     gap: var(--ll-space-4);
     padding: var(--ll-space-6) var(--ll-space-4);
-    border-right: 1px solid var(--ll-border-subtle);
+    border-right: 1px solid var(--ll-border);
     background: var(--ll-surface-raised);
   }
 
@@ -574,12 +603,12 @@ onMount(() => {
     margin: 0;
     color: var(--ll-text-muted);
     font-size: var(--ll-text-sm);
-    line-height: var(--ll-line-height-normal);
+    line-height: var(--ll-leading-normal);
   }
 
   .card {
     background: var(--ll-surface-raised);
-    border: 1px solid var(--ll-border-subtle);
+    border: 1px solid var(--ll-border);
     border-radius: var(--ll-radius-lg);
     padding: var(--ll-space-5);
   }
@@ -611,7 +640,7 @@ onMount(() => {
 
   .divider {
     height: 1px;
-    background: var(--ll-border-subtle);
+    background: var(--ll-border);
   }
 
   .text-input {
@@ -663,7 +692,7 @@ onMount(() => {
     justify-content: space-between;
     gap: var(--ll-space-4);
     padding: var(--ll-space-4) 0;
-    border-bottom: 1px solid var(--ll-border-subtle);
+    border-bottom: 1px solid var(--ll-border);
   }
 
   .rule-item:last-child,
@@ -738,7 +767,7 @@ onMount(() => {
 
     .sidebar {
       border-right: 0;
-      border-bottom: 1px solid var(--ll-border-subtle);
+      border-bottom: 1px solid var(--ll-border);
     }
 
     .nav {

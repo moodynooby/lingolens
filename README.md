@@ -23,9 +23,12 @@ This repo uses:
 
 ```bash
 pnpm install
-pnpm dev              # Chrome dev build
-pnpm dev:firefox      # Firefox dev build
+pnpm dev:doctor # confirm the browser `pnpm dev` will use
+pnpm dev # Chrome dev build
+pnpm dev:firefox # Firefox dev build
 ```
+
+`pnpm dev` resolves the browser binary itself and passes the flags Chrome 137+ needs to load an unpacked extension into a development profile under `.dev/`. With no graphical session it builds and watches without opening a browser. `pnpm verify` runs every gate the CI runs.
 
 Contributors and coding agents: read [`AGENTS.md`](AGENTS.md) for commands, architecture rules, and known gotchas.
 

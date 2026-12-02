@@ -44,18 +44,19 @@ options:
   selectionTranslation: Tradução de seleção
   selectionTranslationDescription: Mostrar um botão de tradução ao selecionar texto.
   sitesDescription: Controla quais sites são sempre ou nunca traduzidos.
-  addSiteRule: Add site rule
-  sitePattern: Site pattern
-  sitePatternPlaceholder: "example.com or *.example.com"
-  alwaysTranslate: Always translate
-  neverTranslate: Never translate
-  removeSiteRule: Remove
-  noSiteRules: No site rules yet.
+  addSiteRule: Adicionar regra de site
+  sitePattern: Padrão do site
+  sitePatternPlaceholder: example.com ou *.example.com
+  alwaysTranslate: Sempre traduzir
+  neverTranslate: Nunca traduzir
+  removeSiteRule: Remover
+  noSiteRules: Ainda não há regras de site.
   grantPermission: Conceder permissão
   revokePermission: Revogar permissão
   invalidPattern: "Digite um padrão de host válido como example.com ou *.example.com"
   languagePreferences: Preferências de idioma
   manageShortcuts: Gerenciar atalhos
+  shortcutsUnavailable: Este navegador não permite que extensões abram as configurações de atalhos. Os atalhos estão listados abaixo.
   themeDescription: Escolha como o LingoLens parece.
   shortcutsDescription: Atalhos de teclado são gerenciados pelo navegador.
   noShortcuts: Nenhum atalho disponível.

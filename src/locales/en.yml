@@ -56,6 +56,7 @@ options:
   invalidPattern: Enter a valid hostname pattern like example.com or *.example.com.
   languagePreferences: Language preferences
   manageShortcuts: Manage shortcuts
+  shortcutsUnavailable: Your browser does not let extensions open its shortcut settings. Shortcuts are listed below.
   themeDescription: Choose how LingoLens looks.
   shortcutsDescription: Keyboard shortcuts for LingoLens actions.
   noShortcuts: No shortcuts available.

@@ -12,6 +12,7 @@ import {
   t,
 } from '@/core/i18n';
 import { uiLocaleCodes } from '@/core/settings/schema';
+import { ERROR_MESSAGE_KEYS } from '@/ui/error-messages';
 import { loadLocales } from '../../scripts/vite-plugin-locales.mjs';
 
 describe('i18n locale resolution', () => {
@@ -194,5 +195,50 @@ describe('locale files', () => {
     }
 
     expect(gaps).toEqual([]);
+  });
+
+  it('keeps the same placeholders as en in every locale', () => {
+    const placeholders = (value: string) =>
+      [...value.matchAll(/\$(\d+|[a-zA-Z_][a-zA-Z0-9_]*)/g)].map((m) => m[1]).sort();
+    const problems: string[] = [];
+
+    for (const [code, values] of Object.entries(messages)) {
+      if (code === 'en') continue;
+      for (const key of enKeys) {
+        const expected = placeholders(messages.en?.[key] ?? '');
+        const actual = placeholders(values[key] ?? '');
+        if (expected.join() !== actual.join()) {
+          problems.push(`${code}:${key} expected [${expected}] got [${actual}]`);
+        }
+      }
+    }
+
+    expect(problems).toEqual([]);
+  });
+
+  it('does not leave sentence-length en text untranslated', () => {
+    // Single words legitimately match (brand, "Sites", "Version"), whole
+    // sentences do not; this is what catches an untranslated block.
+    const copied: string[] = [];
+
+    for (const [code, values] of Object.entries(messages)) {
+      if (code === 'en') continue;
+      for (const key of enKeys) {
+        const en = messages.en?.[key] ?? '';
+        const value = values[key] ?? '';
+        if (value !== en) continue;
+        if (en.includes(' ') || en.length > 12)
+          copied.push(`${code}:${key} = ${JSON.stringify(en)}`);
+      }
+    }
+
+    expect(copied).toEqual([]);
+  });
+
+  it('resolves every error code to a message that exists', () => {
+    const known = new Set(enKeys);
+    for (const [code, key] of Object.entries(ERROR_MESSAGE_KEYS)) {
+      expect(known.has(key), `${code} -> ${key}`).toBe(true);
+    }
   });
 });

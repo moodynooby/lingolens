@@ -44,18 +44,19 @@ options:
   selectionTranslation: 선택 번역
   selectionTranslationDescription: 텍스트를 선택하면 번역 버튼이 표시됩니다.
   sitesDescription: 항상 또는 절대 번역할 사이트 제어.
-  addSiteRule: Add site rule
-  sitePattern: Site pattern
-  sitePatternPlaceholder: "example.com or *.example.com"
-  alwaysTranslate: Always translate
-  neverTranslate: Never translate
-  removeSiteRule: Remove
-  noSiteRules: No site rules yet.
+  addSiteRule: 사이트 규칙 추가
+  sitePattern: 사이트 패턴
+  sitePatternPlaceholder: example.com 또는 *.example.com
+  alwaysTranslate: 항상 번역
+  neverTranslate: 번역 안 함
+  removeSiteRule: 삭제
+  noSiteRules: 아직 사이트 규칙이 없습니다.
   grantPermission: 권한 부여
   revokePermission: 권한 박탈
   invalidPattern: "유효한 호스트 이름 예를 들어 example.com 또는 *.example.com 입력"
   languagePreferences: 언어 환경설정
   manageShortcuts: 단축키 관리
+  shortcutsUnavailable: 이 브라우저에서는 확장 프로그램이 단축키 설정을 열 수 없습니다. 단축키는 아래에 표시됩니다.
   themeDescription: LingoLens 외관을 선택합니다.
   shortcutsDescription: 단축키는 브라우저에서 관리합니다.
   noShortcuts: 사용 가능한 단축키가 없습니다.

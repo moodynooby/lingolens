@@ -8,11 +8,11 @@ let { compact = false }: { compact?: boolean } = $props();
 
 let theme = $state<ThemePreference>('system');
 
-const options: { value: ThemePreference; label: string }[] = [
+const options = $derived<{ value: ThemePreference; label: string }[]>([
   { value: 'system', label: t('options.themeSystem') },
   { value: 'light', label: t('options.themeLight') },
   { value: 'dark', label: t('options.themeDark') },
-];
+]);
 
 onMount(() => {
   let active = true;

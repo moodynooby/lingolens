@@ -11,8 +11,19 @@ import type { Settings } from '@/core/settings/schema';
  * Host permission is checked separately by the caller (see `permissions.ts`).
  */
 export function shouldAutoTranslate(settings: Settings, url: string): boolean {
-  if (!settings.autoTranslate) return false;
-  if (!/^https?:\/\//i.test(url)) return false;
+  return matchingAlwaysPattern(settings, url) !== null;
+}
+
+/**
+ * The `always` rule that makes `url` auto-translate, or null.
+ *
+ * The caller needs the pattern itself to check the optional host grant: a rule
+ * the user added but never granted cannot be injected, and injection attempts
+ * would fail on every page load.
+ */
+export function matchingAlwaysPattern(settings: Settings, url: string): string | null {
+  if (!settings.autoTranslate) return null;
+  if (!/^https?:\/\//i.test(url)) return null;
 
   const matching = settings.siteRules.filter((rule) => {
     try {
@@ -22,6 +33,6 @@ export function shouldAutoTranslate(settings: Settings, url: string): boolean {
     }
   });
 
-  if (matching.some((rule) => rule.mode === 'never')) return false;
-  return matching.some((rule) => rule.mode === 'always');
+  if (matching.some((rule) => rule.mode === 'never')) return null;
+  return matching.find((rule) => rule.mode === 'always')?.pattern ?? null;
 }

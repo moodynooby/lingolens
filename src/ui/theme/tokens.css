@@ -18,6 +18,8 @@
   --ll-text-2xl: 1.75rem;
   --ll-leading-tight: 1.2;
   --ll-leading-normal: 1.5;
+  --ll-font-weight-medium: 500;
+  --ll-font-weight-semibold: 600;
 
   /* Spacing */
   --ll-space-1: 0.25rem;
@@ -54,8 +56,21 @@
   --ll-cyan-500: oklch(72% 0.14 210);
 
   /* Status palette */
+  --ll-red-100: oklch(95% 0.025 25);
+  --ll-red-200: oklch(89% 0.055 25);
   --ll-red-300: oklch(75% 0.16 25);
   --ll-red-600: oklch(55% 0.2 25);
+  --ll-red-700: oklch(44% 0.17 25);
+  --ll-red-900: oklch(27% 0.07 25);
+  --ll-green-100: oklch(96% 0.025 155);
+  --ll-green-200: oklch(90% 0.055 155);
   --ll-green-300: oklch(78% 0.13 155);
   --ll-green-600: oklch(52% 0.14 155);
+  --ll-green-700: oklch(42% 0.11 155);
+  --ll-green-900: oklch(27% 0.05 155);
+  --ll-amber-100: oklch(96% 0.04 85);
+  --ll-amber-200: oklch(90% 0.08 85);
+  --ll-amber-300: oklch(82% 0.12 85);
+  --ll-amber-700: oklch(46% 0.11 80);
+  --ll-amber-900: oklch(29% 0.06 80);
 }

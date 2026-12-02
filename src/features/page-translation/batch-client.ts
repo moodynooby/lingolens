@@ -9,6 +9,8 @@ export interface BatchClientOptions {
   engine: EngineId;
   context: string;
   send: (request: TranslationBatchRequest) => Promise<TranslationBatchResponse>;
+  /** Abort the background work tagged with this client's `context`. */
+  sendCancel?: (context: string) => Promise<unknown>;
 }
 
 /**
@@ -20,8 +22,12 @@ export interface BatchClientOptions {
  */
 export class BatchClient {
   private readonly queue: BatchQueue;
+  private readonly context: string;
+  private readonly sendCancel?: (context: string) => Promise<unknown>;
 
   constructor(options: BatchClientOptions) {
+    this.context = options.context;
+    this.sendCancel = options.sendCancel;
     this.queue = new BatchQueue({
       maxBatchSize: 50,
       flushDelayMs: 40,
@@ -51,5 +57,8 @@ export class BatchClient {
 
   destroy(): void {
     this.queue.clear();
+    // Tell the background to drop in-flight provider requests for this run;
+    // clearing the local queue alone leaves them running to completion.
+    void this.sendCancel?.(this.context).catch(() => undefined);
   }
 }

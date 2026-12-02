@@ -21,6 +21,8 @@ type ControllerSettings = Pick<Settings, 'sourceLanguage' | 'targetLanguage' | '
 export interface PageTranslationControllerOptions {
   getSettings: () => Promise<ControllerSettings>;
   sendBatch: (request: TranslationBatchRequest) => Promise<TranslationBatchResponse>;
+  /** Optional: abort background work for a run that is being torn down. */
+  sendCancel?: (context: string) => Promise<unknown>;
   setTimer?: (fn: () => void, ms: number) => ReturnType<typeof setTimeout>;
   clearTimer?: (id: ReturnType<typeof setTimeout>) => void;
 }
@@ -43,6 +45,7 @@ function createContextId(): string {
 export class PageTranslationController {
   private readonly getSettings: PageTranslationControllerOptions['getSettings'];
   private readonly sendBatch: PageTranslationControllerOptions['sendBatch'];
+  private readonly sendCancel: PageTranslationControllerOptions['sendCancel'];
   private readonly setTimer: NonNullable<PageTranslationControllerOptions['setTimer']>;
   private readonly clearTimer: NonNullable<PageTranslationControllerOptions['clearTimer']>;
 
@@ -61,6 +64,7 @@ export class PageTranslationController {
   constructor(options: PageTranslationControllerOptions) {
     this.getSettings = options.getSettings;
     this.sendBatch = options.sendBatch;
+    this.sendCancel = options.sendCancel;
     this.setTimer = options.setTimer ?? ((fn, ms) => setTimeout(fn, ms));
     this.clearTimer = options.clearTimer ?? ((id) => clearTimeout(id));
   }
@@ -112,6 +116,7 @@ export class PageTranslationController {
       engine: settings.engine,
       context: `page:${createContextId()}`,
       send: this.sendBatch,
+      ...(this.sendCancel ? { sendCancel: this.sendCancel } : {}),
     });
     this.batchClient = client;
     this.root = root;

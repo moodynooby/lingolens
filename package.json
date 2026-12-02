@@ -6,6 +6,17 @@
   "description": "LingoLens – Smart Translate Web Pages",
   "license": "MPL-2.0",
   "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/moodynooby/lingolens.git"
+  },
+  "homepage": "https://github.com/moodynooby/lingolens#readme",
+  "bugs": {
+    "url": "https://github.com/moodynooby/lingolens/issues"
+  },
   "browserslist": [
     "chrome >= 123",
     "firefox >= 140"
@@ -13,6 +24,7 @@
   "scripts": {
     "dev": "wxt",
     "dev:firefox": "wxt -b firefox",
+    "dev:doctor": "node scripts/dev/browser.ts doctor",
     "build": "wxt build",
     "build:firefox": "wxt build -b firefox",
     "check:manifest": "node scripts/check-manifest.mjs",
@@ -24,6 +36,8 @@
     "format": "biome check --write .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm build:firefox && pnpm check:manifest",
     "postinstall": "wxt prepare"
   },
   "dependencies": {

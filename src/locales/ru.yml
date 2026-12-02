@@ -1,5 +1,5 @@
 extName: LingoLens – Переводит веб-страницы интеллектуально
-extDescription: "Переводит веб-страницы и выделенный текст с чистым, быстрым, IA-ready браузером."
+extDescription: Переводит веб-страницы и выделенный текст в аккуратном, быстром расширении с поддержкой ИИ.
 appName: LingoLens
 
 popup:
@@ -23,7 +23,7 @@ options:
   translation: Перевод
   sites: Сайты
   shortcuts: Ярлыки
-  about: О
+  about: О программе
   theme: Тема
   themeSystem: Система
   themeLight: Светлая
@@ -44,18 +44,19 @@ options:
   selectionTranslation: Перевод выделения
   selectionTranslationDescription: Показать кнопку перевода при выделении текста.
   sitesDescription: "Контроль сайтов, которые всегда или никогда не переводятся."
-  addSiteRule: Add site rule
-  sitePattern: Site pattern
-  sitePatternPlaceholder: "example.com or *.example.com"
-  alwaysTranslate: Always translate
-  neverTranslate: Never translate
-  removeSiteRule: Remove
-  noSiteRules: No site rules yet.
+  addSiteRule: Добавить правило сайта
+  sitePattern: Шаблон сайта
+  sitePatternPlaceholder: example.com или *.example.com
+  alwaysTranslate: Всегда переводить
+  neverTranslate: Никогда не переводить
+  removeSiteRule: Удалить
+  noSiteRules: Правил сайтов пока нет.
   grantPermission: Наделить правами
   revokePermission: Отнять права
   invalidPattern: "Введите допустимый шаблон хоста, например example.com или *.example.com"
   languagePreferences: Языковые предпочтения
   manageShortcuts: Управлять ярлыками
+  shortcutsUnavailable: Этот браузер не разрешает расширениям открывать настройки сочетаний клавиш. Сочетания перечислены ниже.
   themeDescription: "Выберите, как выглядит LingoLens."
   shortcutsDescription: Горячие клавиши управляются браузером.
   noShortcuts: Нет доступных ярлыков.

@@ -16,6 +16,7 @@ function createDeps(value: Settings) {
     getSettings: vi.fn(async () => value),
     ensureContentScript: vi.fn(async () => {}),
     sendTranslate: vi.fn(async () => undefined),
+    hasPermission: vi.fn(async () => true),
   } satisfies AutoTranslateDeps;
 }
 
@@ -72,6 +73,17 @@ describe('autoTranslateTab', () => {
 
     expect(deps.ensureContentScript).toHaveBeenCalledWith(7);
     expect(deps.sendTranslate).toHaveBeenCalledWith(7);
+  });
+
+  it('does not inject when the host permission was never granted', async () => {
+    const deps = createDeps(settingsWith([always('*://*.example.com/*')]));
+    deps.hasPermission.mockResolvedValue(false);
+
+    await autoTranslateTab(7, url, deps);
+
+    expect(deps.hasPermission).toHaveBeenCalledWith('*://*.example.com/*');
+    expect(deps.ensureContentScript).not.toHaveBeenCalled();
+    expect(deps.sendTranslate).not.toHaveBeenCalled();
   });
 
   it('swallows a send failure instead of rejecting', async () => {

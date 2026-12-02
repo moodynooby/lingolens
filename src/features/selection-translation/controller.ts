@@ -5,7 +5,7 @@ import {
   createShadowRootUi,
   type ShadowRootContentScriptUi,
 } from 'wxt/utils/content-script-ui/shadow-root';
-import { t } from '@/core/i18n';
+import { getLocaleDirection, getResolvedLocale, t } from '@/core/i18n';
 import type {
   SelectionTranslateResponse,
   TranslationBatchRequest,
@@ -47,6 +47,8 @@ export type SelectionTranslationSettings = Pick<
 export interface SelectionTranslationControllerOptions {
   getSettings: () => Promise<SelectionTranslationSettings>;
   sendBatch: (request: TranslationBatchRequest) => Promise<TranslationBatchResponse>;
+  /** Optional: abort background work for a superseded or dismissed request. */
+  sendCancel?: (context: string) => Promise<unknown>;
 }
 
 const POPOVER_SIZE = { width: 360, height: 180 };
@@ -97,6 +99,7 @@ function abortedResponse(): SelectionTranslateResponse {
 export class SelectionTranslationController {
   private readonly getSettings: SelectionTranslationControllerOptions['getSettings'];
   private readonly sendBatch: SelectionTranslationControllerOptions['sendBatch'];
+  private readonly sendCancel: SelectionTranslationControllerOptions['sendCancel'];
   private readonly state = writable<PopoverState>(initialState());
 
   private ctx: ContentScriptContext | null = null;
@@ -111,6 +114,7 @@ export class SelectionTranslationController {
   constructor(options: SelectionTranslationControllerOptions) {
     this.getSettings = options.getSettings;
     this.sendBatch = options.sendBatch;
+    this.sendCancel = options.sendCancel;
   }
 
   /** Register automatic triggers. Safe to call once per content script. */
@@ -163,7 +167,7 @@ export class SelectionTranslationController {
       { width: window.innerWidth, height: window.innerHeight },
     );
 
-    this.currentRequest = null;
+    this.cancelCurrent();
     this.setState({
       visible: true,
       original: selected,
@@ -219,7 +223,7 @@ export class SelectionTranslationController {
   }
 
   hide(): void {
-    this.currentRequest = null;
+    this.cancelCurrent();
     this.state.update((current) => (current.visible ? { ...current, visible: false } : current));
   }
 
@@ -230,7 +234,7 @@ export class SelectionTranslationController {
   destroy(): void {
     this.clearSelectionTimer();
     this.clearCopiedTimer();
-    this.currentRequest = null;
+    this.cancelCurrent();
     this.hide();
     this.ui?.remove();
     this.ui = null;
@@ -386,6 +390,9 @@ export class SelectionTranslationController {
     applyTheme(this.theme, this.ui.shadowHost);
     applyTheme(this.theme, this.ui.uiContainer);
     this.ui.uiContainer.style.colorScheme = this.theme === 'system' ? 'light dark' : this.theme;
+    const direction = getLocaleDirection(getResolvedLocale());
+    this.ui.shadowHost.dir = direction;
+    this.ui.uiContainer.dir = direction;
   }
 
   private async copy(): Promise<void> {
@@ -415,6 +422,13 @@ export class SelectionTranslationController {
 
   private setState(patch: Partial<PopoverState>): void {
     this.state.update((current) => ({ ...current, ...patch }));
+  }
+
+  private cancelCurrent(): void {
+    const context = this.currentRequest;
+    this.currentRequest = null;
+    if (!context || !this.sendCancel) return;
+    void this.sendCancel(context).catch(() => undefined);
   }
 
   private clearSelectionTimer(): void {

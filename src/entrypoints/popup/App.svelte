@@ -1,16 +1,13 @@
 <script lang="ts">
 import { onMount } from 'svelte';
 import { browser } from '#imports';
-import type {
-  PageStatus,
-  TranslationErrorCode,
-  TranslationErrorPayload,
-} from '@/core/messaging/contracts';
+import type { PageStatus, TranslationErrorPayload } from '@/core/messaging/contracts';
 import { messenger } from '@/core/messaging/messenger';
 import { defaultSettings, normalizeSettings, type Settings } from '@/core/settings/schema';
 import { settings, updateSettings } from '@/core/settings/store';
 import { getLanguageLabel, languageOptions } from '@/core/translation/languages';
 import Select from '@/ui/components/Select.svelte';
+import { ERROR_MESSAGE_KEYS } from '@/ui/error-messages';
 import { applyDocumentLanguage, getResolvedLocale, t } from '@/ui/i18n.svelte';
 
 type UiPageState = PageStatus['state'] | 'restricted';
@@ -61,7 +58,9 @@ onMount(() => {
   })();
 
   pollTimer = setInterval(() => {
-    if (!tabId || isRestricted) return;
+    // Only the translating state changes on its own; polling an idle page just
+    // sends messages to a tab that may not have a content script.
+    if (!tabId || isRestricted || (!isTranslating && !busy)) return;
     void refreshStatus();
   }, 800);
 
@@ -193,18 +192,6 @@ function statusTone(current: UiPageState): string {
   return 'tone-muted';
 }
 
-const ERROR_KEYS: Record<TranslationErrorCode, string> = {
-  network: 'errors.network',
-  rate_limited: 'errors.rateLimited',
-  unsupported_language: 'errors.unsupportedLanguage',
-  engine_unavailable: 'errors.engineUnavailable',
-  invalid_response: 'errors.invalidResponse',
-  aborted: 'errors.aborted',
-  restricted_page: 'popup.restricted',
-  not_injected: 'errors.notInjected',
-  unknown: 'errors.generic',
-};
-
 function isContextInvalidated(message: string): boolean {
   return /context invalidated|receiving end does not exist|message port closed/i.test(message);
 }
@@ -212,7 +199,7 @@ function isContextInvalidated(message: string): boolean {
 function errorMessage(error: TranslationErrorPayload | null | undefined): string | null {
   if (!error) return null;
   if (isContextInvalidated(error.message)) return t('popup.reloadPage');
-  return t(ERROR_KEYS[error.code] ?? 'errors.generic');
+  return t(ERROR_MESSAGE_KEYS[error.code] ?? 'errors.generic');
 }
 
 const displayError = $derived(errorMessage(actionError ?? pageState.error));
@@ -244,8 +231,8 @@ const displayError = $derived(errorMessage(actionError ?? pageState.error));
         <button class="button secondary" disabled={busy || isRestricted} onclick={restore}>
           {t('popup.restore')}
         </button>
-        <button class="button primary" disabled={busy || isRestricted} onclick={translate}>
-          {t('popup.retry')}
+        <button class="button primary" disabled={busy || isRestricted} onclick={retry}>
+        {t('popup.retry')}
         </button>
       {:else}
         <button class="button primary" disabled={busy || isRestricted || isTranslating} onclick={translate}>
@@ -260,13 +247,9 @@ const displayError = $derived(errorMessage(actionError ?? pageState.error));
     </div>
 
     {#if displayError}
-      <p class="message error" role="status">{displayError}</p>
+    <p class="message error" role="status">{displayError}</p>
     {/if}
-
-    {#if isRestricted}
-      <p class="message muted">{t('popup.restricted')}</p>
-    {/if}
-  </section>
+    </section>
 
   <section class="card">
     <Select
@@ -339,24 +322,33 @@ const displayError = $derived(errorMessage(actionError ?? pageState.error));
     font-size: 11px;
     font-weight: 600;
     border: 1px solid var(--ll-border);
-    background: var(--ll-surface-alt);
+    background: var(--ll-surface-raised);
     color: var(--ll-text-muted);
     max-width: 140px;
     text-align: center;
   }
-  .tone-success { color: #166534; background: #dcfce7; border-color: #bbf7d0; }
-  .tone-error { color: #991b1b; background: #fee2e2; border-color: #fecaca; }
-  .tone-pending { color: #92400e; background: #fef3c7; border-color: #fde68a; }
-  :global([data-theme='dark']) .tone-success { color: #86efac; background: rgba(34,197,94,.15); border-color: rgba(34,197,94,.3); }
-  :global([data-theme='dark']) .tone-error { color: #fca5a5; background: rgba(239,68,68,.15); border-color: rgba(239,68,68,.3); }
-  :global([data-theme='dark']) .tone-pending { color: #fcd34d; background: rgba(245,158,11,.15); border-color: rgba(245,158,11,.3); }
+  .tone-success {
+  color: var(--ll-success);
+  background: var(--ll-success-surface);
+  border-color: var(--ll-success-border);
+  }
+  .tone-error {
+  color: var(--ll-danger);
+  background: var(--ll-danger-surface);
+  border-color: var(--ll-danger-border);
+  }
+  .tone-pending {
+  color: var(--ll-warning);
+  background: var(--ll-warning-surface);
+  border-color: var(--ll-warning-border);
+  }
 
   .card {
     background: var(--ll-surface);
     border: 1px solid var(--ll-border);
     border-radius: 14px;
     padding: 14px;
-    box-shadow: var(--ll-shadow-sm);
+    box-shadow: var(--ll-shadow-1);
   }
 
   .action-row {
@@ -385,11 +377,11 @@ const displayError = $derived(errorMessage(actionError ?? pageState.error));
   .button.primary:not(:disabled):hover { background: var(--ll-accent-hover); }
   .button.secondary {
     flex: 1;
-    background: var(--ll-surface-alt);
+    background: var(--ll-surface-raised);
     color: var(--ll-text);
     border-color: var(--ll-border);
   }
-  .button.secondary:not(:disabled):hover { background: var(--ll-surface-hover); }
+  .button.secondary:not(:disabled):hover { background: var(--ll-surface-sunken); }
 
   .message {
     margin: 10px 0 0;
@@ -427,7 +419,7 @@ const displayError = $derived(errorMessage(actionError ?? pageState.error));
     align-items: center;
     margin-top: 12px;
     padding-top: 12px;
-    border-top: 1px solid var(--ll-border-muted);
+    border-top: 1px solid var(--ll-border);
     font-size: 12px;
   }
   .meta-label { color: var(--ll-text-muted); }

@@ -44,18 +44,19 @@ options:
   selectionTranslation: 選択翻訳
   selectionTranslationDescription: テキストを選択したときに翻訳ボタンを表示します。
   sitesDescription: サイトを常にまたは決して翻訳する制御。
-  addSiteRule: Add site rule
-  sitePattern: Site pattern
-  sitePatternPlaceholder: "example.com or *.example.com"
-  alwaysTranslate: Always translate
-  neverTranslate: Never translate
-  removeSiteRule: Remove
-  noSiteRules: No site rules yet.
+  addSiteRule: サイトルールを追加
+  sitePattern: サイトのパターン
+  sitePatternPlaceholder: example.com または *.example.com
+  alwaysTranslate: 常に翻訳
+  neverTranslate: 翻訳しない
+  removeSiteRule: 削除
+  noSiteRules: サイトルールはまだありません。
   grantPermission: 許可付与
   revokePermission: 権限取り消し
   invalidPattern: "有効なホスト名を入力してください example.com または *.example.com"
   languagePreferences: 言語の設定
   manageShortcuts: ショートカットの管理
+  shortcutsUnavailable: このブラウザでは拡張機能がショートカット設定を開けません。ショートカットは下に表示されています。
   themeDescription: LingoLens の外観を選択します。
   shortcutsDescription: ショートカットはブラウザによって管理されます。
   noShortcuts: 利用可能なショートカットはありません。

@@ -56,7 +56,7 @@ let {
   .description {
     font-size: var(--ll-text-sm);
     color: var(--ll-text-muted);
-    line-height: var(--ll-line-height-normal);
+    line-height: var(--ll-leading-normal);
   }
 
   input {
@@ -73,7 +73,7 @@ let {
     flex-shrink: 0;
     padding: 0.125rem;
     border-radius: var(--ll-radius-full);
-    background: var(--ll-surface-pressed);
+    background: var(--ll-surface-sunken);
     transition: background-color var(--ll-duration-fast) var(--ll-ease-out);
   }
 
@@ -83,7 +83,7 @@ let {
     height: 1.25rem;
     border-radius: var(--ll-radius-full);
     background: var(--ll-surface);
-    box-shadow: var(--ll-shadow-xs);
+    box-shadow: var(--ll-shadow-1);
     transition: transform var(--ll-duration-fast) var(--ll-ease-out);
   }
 

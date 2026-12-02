@@ -5,18 +5,21 @@ let {
   label,
   description,
   children,
+  for: htmlFor,
 }: {
   label: string;
   description?: string;
   children?: Snippet;
+  /** Id of the control inside the field, so the label is programmatically linked. */
+  for?: string;
 } = $props();
 </script>
 
 <div class="field">
-  <div class="text">
-    <div class="label">{label}</div>
-    {#if description}<p class="description">{description}</p>{/if}
-  </div>
+ <div class="text">
+ <label class="label" for={htmlFor}>{label}</label>
+ {#if description}<p class="description">{description}</p>{/if}
+ </div>
   <div class="control">{@render children?.()}</div>
 </div>
 

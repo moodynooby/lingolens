@@ -6,7 +6,15 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/.wxt", "!**/.output", "!**/dist", "!**/node_modules"]
+    "includes": [
+      "**",
+      "!**/.wxt",
+      "!**/.output",
+      "!**/dist",
+      "!**/node_modules",
+      "!**/coverage",
+      "!**/.hermes"
+    ]
   },
   "formatter": {
     "enabled": true,

@@ -44,18 +44,19 @@ options:
   selectionTranslation: 翻译选择
   selectionTranslationDescription: 选择文本时显示翻译按钮。
   sitesDescription: 控制哪些站点始终或从不翻译。
-  addSiteRule: Add site rule
-  sitePattern: Site pattern
-  sitePatternPlaceholder: "example.com or *.example.com"
-  alwaysTranslate: Always translate
-  neverTranslate: Never translate
-  removeSiteRule: Remove
-  noSiteRules: No site rules yet.
+  addSiteRule: 添加站点规则
+  sitePattern: 站点匹配模式
+  sitePatternPlaceholder: example.com 或 *.example.com
+  alwaysTranslate: 始终翻译
+  neverTranslate: 从不翻译
+  removeSiteRule: 移除
+  noSiteRules: 暂无站点规则。
   grantPermission: 授权
   revokePermission: 撤销授权
   invalidPattern: "输入有效的主机名，如 example.com 或 *.example.com"
   languagePreferences: 语言偏好
   manageShortcuts: 管理快捷键
+  shortcutsUnavailable: 此浏览器不允许扩展打开其快捷键设置。快捷键列在下方。
   themeDescription: 选择 LingoLens 的外观。
   shortcutsDescription: 快捷键由浏览器管理。
   noShortcuts: 无可用快捷键。

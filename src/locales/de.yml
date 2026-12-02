@@ -21,7 +21,7 @@ options:
   general: Allgemein
   appearance: Erscheinungsbild
   translation: Übersetzung
-  sites: Sites
+  sites: Websites
   shortcuts: Tastenkürzel
   about: Über
   theme: Thema
@@ -32,7 +32,7 @@ options:
   uiLanguageBrowser: Browser Standard
   sourceLanguage: Quellsprache
   targetLanguage: Zielsprache
-  engine: Engine
+  engine: Übersetzungsdienst
   engineNames:
     google: Google Übersetzer
     bing: Bing Übersetzer
@@ -40,22 +40,23 @@ options:
   autoDetect: Automatische Erkennung
   translationDescription: "Wähle, wie die Übersetzung auf der Seite ablaufen soll."
   autoTranslate: Automatische Übersetzung
-  autoTranslateDescription: Seiten beim Laden automatisch übersetzen。
+  autoTranslateDescription: Seiten beim Laden automatisch übersetzen.
   selectionTranslation: Ausgewählte Übersetzung
-  selectionTranslationDescription: Beim Auswählen von Text eine Übersetzungsschaltfläche anzeigen。
+  selectionTranslationDescription: Beim Auswählen von Text eine Übersetzungsschaltfläche anzeigen.
   sitesDescription: "Steuere, welche Sites immer oder nie übersetzt werden."
-  addSiteRule: Add site rule
-  sitePattern: Site pattern
-  sitePatternPlaceholder: "example.com or *.example.com"
-  alwaysTranslate: Always translate
-  neverTranslate: Never translate
-  removeSiteRule: Remove
-  noSiteRules: No site rules yet.
+  addSiteRule: Seitenregel hinzufügen
+  sitePattern: Seitenmuster
+  sitePatternPlaceholder: example.com oder *.example.com
+  alwaysTranslate: Immer übersetzen
+  neverTranslate: Nie übersetzen
+  removeSiteRule: Entfernen
+  noSiteRules: Noch keine Seitenregeln.
   grantPermission: Berechtigung erteilen
   revokePermission: Berechtigung entziehen
   invalidPattern: "Gib einen gültigen Hostnamen ein, z. B. example.com oder *.example.com"
   languagePreferences: Sprachpräferenzen
   manageShortcuts: Tastenkürzel verwalten
+  shortcutsUnavailable: Dieser Browser erlaubt Erweiterungen nicht, seine Tastenkürzel-Einstellungen zu öffnen. Die Kürzel stehen unten.
   themeDescription: "Wähle, wie LingoLens aussieht."
   shortcutsDescription: Tastenkürzel werden vom Browser verwaltet.
   noShortcuts: Keine Tastenkürzel verfügbar.
@@ -81,7 +82,7 @@ selection:
   copied: Kopiert
   close: Schließen
   retry: Nochmal versuchen
-  tooLong: Auswahl zu lang. Wenigeren Text auswählen.
+  tooLong: Auswahl zu lang. Wähle weniger Text.
   empty: Zuerst Text auswählen.
   copyError: Konnte Übersetzung nicht kopieren.
 

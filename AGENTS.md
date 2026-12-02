@@ -7,19 +7,28 @@ Guidance for coding agents working in this repo. Keep it true: if you change a c
 Use pnpm (`packageManager` is `pnpm@12.21.0`). CI runs Node 24.
 
 ```bash
-pnpm install          # postinstall runs `wxt prepare`
-pnpm dev              # Chrome dev build
-pnpm dev:firefox      # Firefox dev build
-pnpm lint             # biome check . (also checks Markdown and CSS)
-pnpm format           # biome check --write .
-pnpm typecheck        # wxt prepare + svelte-check
-pnpm test             # vitest run
-pnpm build            # .output/chrome-mv3
-pnpm build:firefox    # .output/firefox-mv3
-pnpm check:manifest   # asserts both built manifests (permissions, hosts, version)
+pnpm install # postinstall runs `wxt prepare`
+pnpm dev:doctor # prints detected browsers, switches, and whether a window can open
+pnpm dev # Chrome dev build, extension loaded into `.dev/chrome-profile`
+pnpm dev:firefox # Firefox dev build
+pnpm lint # biome check . (also checks Markdown and CSS)
+pnpm format # biome check --write .
+pnpm typecheck # wxt prepare + svelte-check
+pnpm test # vitest run
+pnpm test:coverage # vitest run --coverage
+pnpm build # .output/chrome-mv3
+pnpm build:firefox # .output/firefox-mv3
+pnpm check:manifest # asserts both built manifests (permissions, hosts, version)
+pnpm verify # every gate above, in CI order
 ```
 
-Before you ask for a merge, all of these must pass: `lint`, `typecheck`, `test`, `build`, `build:firefox`. Do not disable lint rules to get a pass.
+Before you ask for a merge, `pnpm verify` must pass: it runs lint, typecheck, test, both builds, and the manifest check. Do not disable lint rules to get a pass.
+
+## Dev loop
+
+`pnpm dev` finds the browser itself (`scripts/dev/browser.ts`): `CHROME_PATH`/`FIREFOX_PATH` first, then the usual install locations, and it passes the switches Chrome 137+ needs to load an unpacked extension. Profiles live in `.dev/` and survive restarts, so logins and settings stick between runs. Run `pnpm dev:doctor` when a browser opens without the extension or does not open at all; it prints the resolved binary, the switches, and the reason.
+
+Without a display (`DISPLAY`/`WAYLAND_DISPLAY` unset, as in an agent shell), the browser is not started: `pnpm dev` builds, watches, and prints the unpacked path to load manually. Agents cannot smoke-test UI that way — verify logic with `pnpm test`, and leave window-level checks to a human with a graphical session.
 
 ## Workflow
 
@@ -68,6 +77,12 @@ Before you ask for a merge, all of these must pass: `lint`, `typecheck`, `test`,
 **Cache keys include the engine.** `SchedulerWithCache`'s cache key does not include the engine, so the cache instance must. Always include engine, source language, and target language.
 
 **Editing locale YAML.** `src/locales/*.yml` is parsed at build time by `scripts/vite-plugin-locales.mjs` and emitted as a JSON module, so no YAML parser reaches the bundle. Malformed YAML, list values, and non-string scalars (YAML reads bare `yes`/`no`/`1.2` as booleans/numbers) fail the build. Edit these files with the `yaml` package's Document API — `parseDocument` → `setIn`/`deleteIn` → `toString({ indent: 2 })` — or a patch that copies the existing indentation exactly; never re-indent a block by hand. Nesting is two spaces per level. Every locale must define every `en.yml` key: `tests/unit/i18n.test.ts` parses the files the same way the build does and fails on a missing key, a key `t()` is called with, or a key `en.yml` does not have. Placeholders are `$1` (positional) and `$name` (named, for example `$targetLanguage`).
+
+**Biome and Svelte.** `biome.json` disables `noUnusedImports`/`noUnusedVariables` for `**/*.svelte`. That is deliberate: Biome flags props and imports used only in markup (verified on `Field.svelte`, `Logo.svelte`, `Popover.svelte`), so enabling the rules produces false positives. `svelte-check` is the authority for component code.
+
+**Coverage.** `pnpm test:coverage` counts every `src/**` file, including ones no test imports, and enforces the thresholds in `vitest.config.ts`. Raise them as tests land; do not lower them to pass.
+
+**Dev browser.** Chrome 137+ ignores `--load-extension` unless the launcher also passes `--disable-features=DisableLoadExtensionCommandLineSwitch`; without it `pnpm dev` opens a browser with no extension and no error. `scripts/dev/browser.ts` appends the switch and only skips it below 137. Snap and Flatpak builds cannot load unpacked extensions at all (this machine's Firefox is `/snap/bin/firefox`), so `pnpm dev:doctor` warns instead of letting the launch fail silently.
 
 **Manifest.** Firefox minimum is 140 (`strict_min_version`), and `data_collection_permissions` with `websiteContent` is required because page text is sent to providers. Host permissions are the exact provider hosts only. Do not add `<all_urls>`. Adding a host is a manifest change and a store review. `pnpm check:manifest` asserts both built manifests; expected permissions are `storage`, `activeTab`, `scripting`, plus `contextMenus` on Chrome or `menus` on Firefox. Update the checker in the same change as any intentional permission change.
 
