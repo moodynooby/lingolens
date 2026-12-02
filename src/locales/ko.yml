@@ -1,0 +1,108 @@
+extName: LingoLens – 웹 페이지를 스마트하게 번역
+extDescription: 깨끗하고 빠른 AI 지원 브라우저 확장 프로그램으로 웹 페이지와 선택 텍스트를 번역합니다.
+appName: LingoLens
+tagline: 웹 페이지를 스마트하게 번역
+
+popup:
+  currentPage: 현재 페이지
+  readyTitle: 번역 준비
+  readyBody: $targetLanguage 로 번역합니다.
+  translate: 페이지 번역
+  restore: 원본 보기
+  translating: 번역중…
+  translated: $targetLanguage 로 번역됨
+  idle: 페이지가 번역되지 않음
+  error: 번역 실패
+  progress: "$1% 번역완료"
+  restricted: LingoLens 이 페이지에서 작동하지 않음
+  retry: 다시 시도
+  reloadPage: 페이지 새로고침
+  settings: 설정
+
+options:
+  title: 설정
+  general: 일반
+  appearance: 외관
+  translation: 번역
+  sites: 사이트
+  shortcuts: 바로가기
+  about: 소개
+  theme: 테마
+  themeSystem: 시스템
+  themeLight: 밝음
+  themeDark: 어두움
+  uiLanguage: 인터페이스 언어
+  uiLanguageBrowser: 브라우저 기본값
+  designPreview: 디자인 미리보기
+  designPreviewBody: 현재 설정으로 렌더링된 샘플 컴포넌트입니다.
+  comingSoon: 다음 마일스톤에서 구현될 예정입니다.
+  generalDescription: 기본 언어와 번역 엔진.
+  sourceLanguage: 소스 언어
+  targetLanguage: 대상 언어
+  engine: 엔진
+  engineNames:
+    google: Google 번역
+    bing: Bing 번역
+    yandex: Yandex 번역
+  autoDetect: 자동 감지
+  translationDescription: 페이지에서 번역이 어떻게 동작할지 선택합니다.
+  autoTranslate: 자동 번역
+  autoTranslateDescription: 페이지를 로드할 때 자동 번역합니다.
+  selectionTranslation: 선택 번역
+  selectionTranslationDescription: 텍스트를 선택하면 번역 버튼이 표시됩니다.
+  sitesDescription: 항상 또는 절대 번역할 사이트 제어.
+  addSiteRule: Add site rule
+  sitePattern: Site pattern
+  sitePatternPlaceholder: "example.com or *.example.com"
+  siteBehavior: Behavior
+  alwaysTranslate: Always translate
+  neverTranslate: Never translate
+  removeSiteRule: Remove
+  noSiteRules: No site rules yet.
+  grantPermission: 권한 부여
+  revokePermission: 권한 박탈
+  permissionGranted: 권한 부여됨
+  permissionNeeded: 필요한 권한
+  permissionNotNeeded: 필요한 권한이 없습니다
+  invalidPattern: "유효한 호스트 이름 예를 들어 example.com 또는 *.example.com 입력"
+  languagePreferences: 언어 환경설정
+  manageShortcuts: 단축키 관리
+  themeDescription: LingoLens 외관을 선택합니다.
+  shortcutsDescription: 단축키는 브라우저에서 관리합니다.
+  openShortcutSettings: 바로가기 설정 열기
+  shortcutNotConfigurable: 이 브라우저에서는 단축키를 설정할 수 없습니다.
+  noShortcuts: 사용 가능한 단축키가 없습니다.
+  ruleBehavior: 규칙 동작
+  clearCache: 번역 캐시 지우기
+  clearCacheDescription: 모든 엔진의 캐시된 번역을 지웁니다.
+  clearCacheAction: 캐시 지우기
+  aboutDescription: LingoLens는 브라우저에서 페이지와 선택한 텍스트를 비공개로 번역합니다.
+  version: 버전
+  homepage: 홈페이지
+  privacy: 개인정보
+  reportIssue: 문제 보고
+  buttons: 버튼
+  primary: 주요
+  secondary: 부수적
+  ghost: 유령
+  danger: 위험
+  switchExample: 예시 스위치
+  switchDescription: 스위치는 동일한 토큰 세트로 테마가 지정됩니다.
+
+common:
+  loading: 로드중…
+
+selection:
+  title: 번역
+  loading: 번역중…
+  error: 번역 오류
+  copy: 복사
+  copied: 복사됨
+  close: 닫기
+  retry: 다시 시도
+  tooLong: 선택이 너무 깁니다. 더 적은 텍스트를 선택하세요.
+  empty: 먼저 텍스트를 선택하세요.
+  copyError: 번역 복사에 실패
+
+contextMenu:
+  translateSelection: LingoLens 로 선택 영역 번역

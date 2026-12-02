@@ -1,0 +1,108 @@
+extName: LingoLens – Traduit les pages web intelligemment
+extDescription: "Traduit les pages web et le texte sélectionné avec une extension de navigateur propre, rapide et IA-ready."
+appName: LingoLens
+tagline: Traduit les pages web intelligemment
+
+popup:
+  currentPage: Page actuelle
+  readyTitle: Prêt à traduire
+  readyBody: Traduire cette page en $targetLanguage.
+  translate: Traduire cette page
+  restore: "Afficher l'original"
+  translating: En cours de traduction…
+  translated: Traduit en $targetLanguage
+  idle: "La page n'est pas traduite"
+  error: La traduction a échoué
+  progress: "$1% traduit"
+  restricted: "LingoLens ne peut pas s'exécuter sur cette page"
+  retry: Essayer à nouveau
+  reloadPage: Recharger la page
+  settings: Paramètres
+
+options:
+  title: Paramètres
+  general: Général
+  appearance: Apparence
+  translation: Traduction
+  sites: Sites
+  shortcuts: Raccourcis
+  about: À propos
+  theme: Thème
+  themeSystem: Système
+  themeLight: Clair
+  themeDark: Sombre
+  uiLanguage: "Langue de l'interface"
+  uiLanguageBrowser: Par défaut du navigateur
+  designPreview: Aperçu de conception
+  designPreviewBody: "Composants d'exemple affichés avec uniquement des tokens de thème sémantiques."
+  comingSoon: Cette section sera implémentée dans la prochaine étape.
+  generalDescription: Langues par défaut et moteur de traduction.
+  sourceLanguage: Langue source
+  targetLanguage: Langue cible
+  engine: Moteur
+  engineNames:
+    google: Google Traducteur
+    bing: Traducteur Bing
+    yandex: Traducteur Yandex
+  autoDetect: Détection automatique
+  translationDescription: Choisissez comment la traduction doit se comporter sur la page.
+  autoTranslate: Traduction automatique
+  autoTranslateDescription: Traduire automatiquement au chargement des pages.
+  selectionTranslation: Traduction de sélection
+  selectionTranslationDescription: Afficher un bouton de traduction lors de la sélection de texte.
+  sitesDescription: Contrôlez quels sites sont toujours ou jamais traduits.
+  addSiteRule: Add site rule
+  sitePattern: Site pattern
+  sitePatternPlaceholder: "example.com or *.example.com"
+  siteBehavior: Behavior
+  alwaysTranslate: Always translate
+  neverTranslate: Never translate
+  removeSiteRule: Remove
+  noSiteRules: No site rules yet.
+  grantPermission: Accorder la permission
+  revokePermission: Révoquer la permission
+  permissionGranted: Permission accordée
+  permissionNeeded: Permission nécessaire
+  permissionNotNeeded: Permission non nécessaire
+  invalidPattern: "Entrez un modèle de nom d'hôte valide comme example.com ou *.example.com"
+  languagePreferences: Préférences linguistiques
+  manageShortcuts: Gérer les raccourcis
+  themeDescription: "Choisissez l'apparence de LingoLens."
+  shortcutsDescription: Les raccourcis clavier sont gérés par votre navigateur.
+  openShortcutSettings: Ouvrir les paramètres de raccourcis
+  shortcutNotConfigurable: Ce navigateur ne permet pas la configuration de raccourcis.
+  noShortcuts: Aucun raccourci disponible.
+  ruleBehavior: Comportement
+  clearCache: Effacer le cache de traduction
+  clearCacheDescription: Supprimer les traductions en cache de tous les moteurs.
+  clearCacheAction: Effacer le cache
+  aboutDescription: LingoLens traduit les pages et le texte sélectionné de manière privée dans votre navigateur.
+  version: Version
+  homepage: "Page d'accueil"
+  privacy: Confidentialité
+  reportIssue: Signaler un problème
+  buttons: Boutons
+  primary: Principal
+  secondary: Secondaire
+  ghost: Fantôme
+  danger: Danger
+  switchExample: "Exemple d'interrupteur"
+  switchDescription: Les interrupteurs utilisent le même jeu de tokens de thème.
+
+common:
+  loading: Chargement…
+
+selection:
+  title: Traduction
+  loading: Traduction en cours…
+  error: La traduction a échoué
+  copy: Copier
+  copied: Copié
+  close: Fermer
+  retry: Réessayer
+  tooLong: Sélection trop longue. Sélectionnez moins de texte.
+  empty: "Sélectionnez d'abord un texte."
+  copyError: Impossible de copier la traduction.
+
+contextMenu:
+  translateSelection: Traduire la sélection avec LingoLens

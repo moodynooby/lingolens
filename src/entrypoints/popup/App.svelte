@@ -1,341 +1,425 @@
 <script lang="ts">
 import { onMount } from 'svelte';
-import { i18n } from '#i18n';
 import { browser } from '#imports';
-import type { PageState, PageStatus, TranslationErrorPayload } from '@/core/messaging/contracts';
+import type { PageStatus, TranslationErrorPayload } from '@/core/messaging/contracts';
 import { messenger } from '@/core/messaging/messenger';
-import Button from '@/ui/components/Button.svelte';
-import Logo from '@/ui/components/Logo.svelte';
-import ThemeToggle from '@/ui/components/ThemeToggle.svelte';
+import { defaultSettings, normalizeSettings, type Settings } from '@/core/settings/schema';
+import { settings, updateSettings } from '@/core/settings/store';
+import { languageOptions } from '@/core/translation/languages';
+import Select from '@/ui/components/Select.svelte';
+import { applyDocumentLanguage, i18n } from '@/ui/i18n.svelte';
 
-const version = browser.runtime.getManifest().version;
-const POLL_INTERVAL_MS = 450;
+type UiPageState = PageStatus['state'] | 'restricted';
 
-let tabId = $state<number | null>(null);
-let status = $state<PageStatus | null>(null);
-let errorMessage = $state<string | null>(null);
+interface UiStatus {
+  state: UiPageState;
+  error?: TranslationErrorPayload;
+  translatedCount: number;
+  pendingCount: number;
+  totalCount: number;
+}
+
+let currentSettings = $state<Settings>(defaultSettings);
+let pageState = $state<UiStatus>({
+  state: 'idle',
+  translatedCount: 0,
+  pendingCount: 0,
+  totalCount: 0,
+});
 let busy = $state(false);
-let pollTimer: ReturnType<typeof setInterval> | null = null;
+let actionError = $state<TranslationErrorPayload | null>(null);
+let tabId = $state<number | undefined>(undefined);
 
-const pageState = $derived<PageState>(status?.state ?? 'idle');
-const canTranslate = $derived(
-  tabId !== null && !busy && (pageState === 'idle' || pageState === 'error'),
-);
-const canRestore = $derived(
-  tabId !== null &&
-    !busy &&
-    (pageState === 'translating' ||
-      pageState === 'translated' ||
-      (pageState === 'error' && (status?.translatedCount ?? 0) > 0)),
-);
-
-const heading = $derived.by(() => {
-  switch (pageState) {
-    case 'translating':
-      return i18n.t('popup.translating');
-    case 'translated':
-      return i18n.t('popup.translated');
-    case 'error':
-      return i18n.t('popup.error');
-    default:
-      return i18n.t('popup.readyTitle');
-  }
+const status = $derived(pageState.state);
+const targetLanguage = $derived(currentSettings.targetLanguage);
+const isRestricted = $derived(status === 'restricted');
+const isTranslating = $derived(status === 'translating');
+const isTranslated = $derived(status === 'translated');
+const progress = $derived.by(() => {
+  const total = pageState.totalCount;
+  if (total <= 0) return 0;
+  return Math.round((pageState.translatedCount / total) * 100);
 });
 
-const progressPercent = $derived(
-  status && status.totalCount > 0
-    ? Math.min(100, Math.round((status.translatedCount / status.totalCount) * 100))
-    : 0,
-);
+const targetOptions = $derived(languageOptions());
 
-const detail = $derived.by(() => {
-  if (!status || pageState === 'idle') return i18n.t('popup.readyBody');
-  if (pageState === 'error') {
-    return status.error ? describeError(status.error) : i18n.t('popup.error');
-  }
-  if (pageState === 'translating' && status.totalCount === 0) {
-    return i18n.t('popup.translating');
-  }
-  return `${i18n.t('popup.progress')}: ${status.translatedCount} / ${status.totalCount}`;
-});
+onMount(() => {
+  let unwatchSettings: (() => void) | undefined;
+  let pollTimer: ReturnType<typeof setInterval> | undefined;
 
-function describeError(error: TranslationErrorPayload): string {
-  if (error.code === 'restricted_page') return i18n.t('popup.restricted');
-  if (isContextInvalidated(error.message)) return i18n.t('popup.reloadPage');
-  return error.message || i18n.t('popup.error');
-}
+  void (async () => {
+    await hydrate();
+    unwatchSettings = settings.watch((next) => {
+      currentSettings = normalizeSettings(next ?? defaultSettings);
+      applyDocumentLanguage(currentSettings.uiLanguage);
+    });
+  })();
 
-function describeUnknown(error: unknown): string {
-  const message = error instanceof Error ? error.message : String(error);
-  if (isContextInvalidated(message)) return i18n.t('popup.reloadPage');
-  return message || i18n.t('popup.error');
-}
-
-function isContextInvalidated(message: string): boolean {
-  return /context invalidated|receiving end does not exist|message port closed/i.test(message);
-}
-
-function stopPolling(): void {
-  if (pollTimer === null) return;
-  clearInterval(pollTimer);
-  pollTimer = null;
-}
-
-function startPolling(): void {
-  if (pollTimer !== null || tabId === null) return;
   pollTimer = setInterval(() => {
+    if (!tabId || isRestricted) return;
     void refreshStatus();
-  }, POLL_INTERVAL_MS);
+  }, 800);
+
+  return () => {
+    unwatchSettings?.();
+    if (pollTimer) clearInterval(pollTimer);
+  };
+});
+
+async function hydrate(): Promise<void> {
+  currentSettings = normalizeSettings(await settings.getValue());
+  applyDocumentLanguage(currentSettings.uiLanguage);
+  const tab = await getActiveTab();
+  tabId = tab?.id;
+  if (!tab || !tabId || !isInjectableTab(tab)) {
+    pageState = { state: 'restricted', translatedCount: 0, pendingCount: 0, totalCount: 0 };
+    return;
+  }
+  await refreshStatus();
+}
+
+async function getActiveTab() {
+  const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+  return tab;
+}
+
+function isInjectableTab(tab: { url?: string }): boolean {
+  const url = tab.url ?? '';
+  return url.startsWith('http://') || url.startsWith('https://') || url.startsWith('file://');
 }
 
 async function refreshStatus(): Promise<void> {
-  if (tabId === null) return;
-
+  if (!tabId) return;
   try {
     const next = await messenger.sendMessage('page.getStatus', undefined, tabId);
-    status = next;
-    if (next.state !== 'translating') stopPolling();
+    pageState = {
+      state: next.state,
+      error: next.error,
+      translatedCount: next.translatedCount,
+      pendingCount: next.pendingCount,
+      totalCount: next.totalCount,
+    };
+    if (next.state !== 'error') actionError = null;
   } catch {
-    stopPolling();
+    // Content script may not be injected yet; keep current state unless we
+    // have never loaded anything useful.
+    if (pageState.state === 'idle') {
+      // Leave as idle - page just hasn't been translated yet.
+    }
   }
 }
 
-async function loadCurrentPage(): Promise<void> {
-  try {
-    const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
-    tabId = tab?.id ?? null;
-  } catch {
-    tabId = null;
-  }
-
-  if (tabId === null) return;
-
-  try {
-    // Do not inject on open: only show state if the controller is already there.
-    await messenger.sendMessage('page.ping', undefined, tabId);
-    const current = await messenger.sendMessage('page.getStatus', undefined, tabId);
-    status = current;
-    if (current.state === 'translating') startPolling();
-  } catch {
-    // No content script yet; the popup shows the idle state.
-  }
+async function patchSetting(patch: Partial<Settings>): Promise<void> {
+  currentSettings = await updateSettings(patch);
+  applyDocumentLanguage(currentSettings.uiLanguage);
 }
 
-async function translatePage(): Promise<void> {
-  if (tabId === null || busy) return;
-
+async function translate(): Promise<void> {
+  if (!tabId || isRestricted) return;
   busy = true;
-  errorMessage = null;
-
+  actionError = null;
   try {
     const result = await messenger.sendMessage('page.requestTranslate', { tabId });
     if (!result.ok) {
-      errorMessage = describeError(result.error);
-      return;
+      actionError = result.error;
     }
-
-    await refreshStatus();
-    startPolling();
-  } catch (error) {
-    errorMessage = describeUnknown(error);
   } finally {
     busy = false;
+    await refreshStatus();
   }
 }
 
-async function restorePage(): Promise<void> {
-  if (tabId === null || busy) return;
-
+async function restore(): Promise<void> {
+  if (!tabId) return;
   busy = true;
-  errorMessage = null;
-
+  actionError = null;
   try {
     const result = await messenger.sendMessage('page.requestRestore', { tabId });
     if (!result.ok) {
-      errorMessage = describeError(result.error);
-      return;
+      actionError = result.error;
     }
-
-    stopPolling();
-    status = await messenger.sendMessage('page.getStatus', undefined, tabId);
-  } catch (error) {
-    errorMessage = describeUnknown(error);
   } finally {
     busy = false;
+    await refreshStatus();
   }
 }
 
-onMount(() => {
-  void loadCurrentPage();
-  return () => stopPolling();
-});
+async function retry(): Promise<void> {
+  if (status === 'translated' || status === 'error') {
+    await restore();
+  }
+  await translate();
+}
+
+function openOptions(): void {
+  void browser.runtime.openOptionsPage();
+}
+
+async function openShortcuts(): Promise<void> {
+  try {
+    await browser.tabs.create({ url: 'chrome://extensions/shortcuts' });
+  } catch {
+    await browser.tabs.create({ url: browser.runtime.getURL('/options.html#shortcuts') });
+  }
+}
+
+function statusLabel(current: UiPageState): string {
+  if (current === 'translating') return i18n.t('popup.translating');
+  if (current === 'translated') return i18n.t('popup.translated', targetLanguage);
+  if (current === 'error') return i18n.t('popup.error');
+  if (current === 'restricted') return i18n.t('popup.restricted');
+  return i18n.t('popup.readyTitle');
+}
+
+function statusTone(current: UiPageState): string {
+  if (current === 'translated') return 'tone-success';
+  if (current === 'error') return 'tone-error';
+  if (current === 'translating') return 'tone-pending';
+  return 'tone-muted';
+}
+
+function errorMessage(error: TranslationErrorPayload | null | undefined): string | null {
+  if (!error) return null;
+  const code = error.code;
+  if (code === 'restricted_page') return i18n.t('popup.restricted');
+  if (code === 'network') return i18n.t('errors.network');
+  if (code === 'rate_limited') return i18n.t('errors.rateLimited');
+  if (code === 'unsupported_language') return i18n.t('errors.unsupportedLanguage');
+  return error.message || i18n.t('errors.generic');
+}
+
+const displayError = $derived(errorMessage(actionError ?? pageState.error));
 </script>
 
 <main class="popup">
-  <header class="header">
-    <div class="brand">
-      <Logo size={40} />
-      <h1>{i18n.t('appName')}</h1>
+  <header class="hero">
+    <div>
+      <p class="eyebrow">{i18n.t('appName')}</p>
+      <h1>{statusLabel(status)}</h1>
+      <p class="lede">
+        {#if isRestricted}
+          {i18n.t('popup.restricted')}
+        {:else if isTranslated}
+          {i18n.t('popup.translated', targetLanguage)}
+        {:else if isTranslating}
+          {i18n.t('popup.progress', String(progress))}
+        {:else}
+          {i18n.t('popup.readyBody', targetLanguage)}
+        {/if}
+      </p>
     </div>
-    <ThemeToggle compact />
+    <span class={`status-pill ${statusTone(status)}`}>{statusLabel(status)}</span>
   </header>
-  <p class="tagline">{i18n.t('tagline')}</p>
 
-  <section class="card" aria-live="polite">
-    <p class="eyebrow">{i18n.t('popup.currentPage')}</p>
-    <h2>{heading}</h2>
-    <p class="muted">{detail}</p>
-
-    {#if pageState === 'translating' || pageState === 'translated'}
-      <div
-        class="meter"
-        role="progressbar"
-        aria-valuemin="0"
-        aria-valuemax={status?.totalCount ?? 0}
-        aria-valuenow={status?.translatedCount ?? 0}
-      >
-        <span style:width="{progressPercent}%"></span>
-      </div>
-    {/if}
-
-    {#if errorMessage}
-      <p class="error">{errorMessage}</p>
-    {:else if status?.error && pageState !== 'error'}
-      <p class="warning">{status.error.message}</p>
-    {/if}
-
-    <div class="actions">
-      <Button variant="primary" disabled={!canTranslate} onclick={translatePage}>
-        {i18n.t('popup.translate')}
-      </Button>
-      <Button variant="ghost" disabled={!canRestore} onclick={restorePage}>
-        {i18n.t('popup.restore')}
-      </Button>
+  <section class="card action-card">
+    <div class="action-row">
+      {#if isTranslated}
+        <button class="button secondary" disabled={busy || isRestricted} onclick={restore}>
+          {i18n.t('popup.restore')}
+        </button>
+        <button class="button primary" disabled={busy || isRestricted} onclick={translate}>
+          {i18n.t('popup.retry')}
+        </button>
+      {:else}
+        <button class="button primary" disabled={busy || isRestricted || isTranslating} onclick={translate}>
+          {isTranslating ? i18n.t('popup.translating') : i18n.t('popup.translate')}
+        </button>
+        {#if status === 'error'}
+          <button class="button secondary" disabled={busy || isRestricted} onclick={retry}>
+            {i18n.t('popup.retry')}
+          </button>
+        {/if}
+      {/if}
     </div>
+
+    {#if displayError}
+      <p class="message error" role="status">{displayError}</p>
+    {/if}
+
+    {#if isRestricted}
+      <p class="message muted">{i18n.t('popup.restricted')}</p>
+    {/if}
+  </section>
+
+  <section class="card">
+    <Select
+      label={i18n.t('popup.targetLanguage')}
+      options={targetOptions}
+      value={targetLanguage}
+      disabled={busy}
+      onchange={(value) => patchSetting({ targetLanguage: value })}
+    />
   </section>
 
   <footer class="footer">
-    <a href="options.html" target="_blank" rel="noreferrer">{i18n.t('popup.settings')}</a>
-    <span>v{version}</span>
+    <button class="link-button" onclick={openOptions}>{i18n.t('popup.settings')}</button>
+    <button class="link-button" onclick={openShortcuts}>{i18n.t('options.shortcuts')}</button>
   </footer>
 </main>
 
 <style>
-  .popup {
-    display: grid;
-    gap: var(--ll-space-4);
-    width: 360px;
-    padding: var(--ll-space-5);
+  :global(body) {
+    margin: 0;
+    min-width: 360px;
     background: var(--ll-bg);
     color: var(--ll-text);
+    font-family: var(--ll-font-sans);
   }
 
-  .header {
+  .popup {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .hero {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: var(--ll-space-3);
+    gap: 12px;
+    padding: 4px 2px;
   }
 
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: var(--ll-space-3);
-    min-width: 0;
+  .eyebrow {
+    margin: 0 0 4px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ll-accent);
   }
 
   h1 {
     margin: 0;
-    font-size: var(--ll-text-lg);
-    line-height: var(--ll-leading-tight);
-    letter-spacing: -0.01em;
+    font-size: 20px;
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: -0.02em;
   }
 
-  .tagline {
-    margin: calc(var(--ll-space-3) * -1) 0 0;
+  .lede {
+    margin: 6px 0 0;
+    font-size: 13px;
+    line-height: 1.45;
     color: var(--ll-text-muted);
-    font-size: var(--ll-text-xs);
   }
+
+  .status-pill {
+    flex-shrink: 0;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid var(--ll-border);
+    background: var(--ll-surface-alt);
+    color: var(--ll-text-muted);
+    max-width: 140px;
+    text-align: center;
+  }
+  .tone-success { color: #166534; background: #dcfce7; border-color: #bbf7d0; }
+  .tone-error { color: #991b1b; background: #fee2e2; border-color: #fecaca; }
+  .tone-pending { color: #92400e; background: #fef3c7; border-color: #fde68a; }
+  :global([data-theme='dark']) .tone-success { color: #86efac; background: rgba(34,197,94,.15); border-color: rgba(34,197,94,.3); }
+  :global([data-theme='dark']) .tone-error { color: #fca5a5; background: rgba(239,68,68,.15); border-color: rgba(239,68,68,.3); }
+  :global([data-theme='dark']) .tone-pending { color: #fcd34d; background: rgba(245,158,11,.15); border-color: rgba(245,158,11,.3); }
 
   .card {
-    padding: var(--ll-space-4);
     background: var(--ll-surface);
     border: 1px solid var(--ll-border);
-    border-radius: var(--ll-radius-lg);
-    box-shadow: var(--ll-shadow-1);
+    border-radius: 14px;
+    padding: 14px;
+    box-shadow: var(--ll-shadow-sm);
   }
 
-  .eyebrow {
-    margin: 0 0 var(--ll-space-1);
-    color: var(--ll-text-subtle);
-    font-size: var(--ll-text-xs);
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  h2 {
-    margin: 0;
-    font-size: var(--ll-text-xl);
-    line-height: var(--ll-leading-tight);
-  }
-
-  .muted {
-    margin: var(--ll-space-2) 0 0;
-    color: var(--ll-text-muted);
-    font-size: var(--ll-text-sm);
-  }
-
-  .meter {
-    overflow: hidden;
-    height: 0.375rem;
-    margin-top: var(--ll-space-3);
-    background: var(--ll-surface-sunken);
-    border-radius: var(--ll-radius-full, 999px);
-  }
-
-  .meter span {
-    display: block;
-    height: 100%;
-    background: var(--ll-accent);
-    transition: width var(--ll-duration-fast) var(--ll-ease-out);
-  }
-
-  .error,
-  .warning {
-    margin: var(--ll-space-2) 0 0;
-    font-size: var(--ll-text-xs);
-  }
-
-  .error {
-    color: var(--ll-danger);
-  }
-
-  .warning {
-    color: var(--ll-text-muted);
-  }
-
-  .actions {
+  .action-row {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--ll-space-2);
-    margin-top: var(--ll-space-4);
+    gap: 8px;
   }
+
+  .button {
+    appearance: none;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s, border-color .15s, transform .05s;
+    font-family: inherit;
+  }
+  .button:disabled { opacity: .55; cursor: not-allowed; }
+  .button:not(:disabled):active { transform: translateY(1px); }
+  .button.primary {
+    flex: 1;
+    background: var(--ll-accent);
+    color: var(--ll-accent-contrast);
+  }
+  .button.primary:not(:disabled):hover { background: var(--ll-accent-hover); }
+  .button.secondary {
+    flex: 1;
+    background: var(--ll-surface-alt);
+    color: var(--ll-text);
+    border-color: var(--ll-border);
+  }
+  .button.secondary:not(:disabled):hover { background: var(--ll-surface-hover); }
+
+  .message {
+    margin: 10px 0 0;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .message.error { color: var(--ll-danger); }
+  .message.muted { color: var(--ll-text-muted); }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ll-text-muted);
+  }
+  .select {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--ll-border);
+    background: var(--ll-bg);
+    color: var(--ll-text);
+    font-size: 13px;
+    font-family: inherit;
+  }
+  .select:focus {
+    outline: 2px solid var(--ll-focus-ring);
+    outline-offset: 1px;
+    border-color: var(--ll-accent);
+  }
+
+  .meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--ll-border-muted);
+    font-size: 12px;
+  }
+  .meta-label { color: var(--ll-text-muted); }
+  .meta-value { color: var(--ll-text); font-weight: 500; }
 
   .footer {
     display: flex;
-    align-items: center;
     justify-content: space-between;
-    color: var(--ll-text-subtle);
-    font-size: var(--ll-text-xs);
+    padding: 0 4px;
   }
-
-  .footer a {
+  .link-button {
+    appearance: none;
+    background: none;
+    border: none;
+    padding: 4px 0;
+    font-size: 12px;
     color: var(--ll-text-muted);
-    text-decoration: none;
+    cursor: pointer;
+    font-family: inherit;
   }
-
-  .footer a:hover {
-    color: var(--ll-text);
-  }
+  .link-button:hover { color: var(--ll-accent); text-decoration: underline; }
 </style>

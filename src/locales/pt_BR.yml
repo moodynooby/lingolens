@@ -1,0 +1,108 @@
+extName: LingoLens – Traduz páginas web inteligentemente
+extDescription: "Traduz páginas web e texto selecionado com uma extensão de navegador limpa, rápida e preparada para IA."
+appName: LingoLens
+tagline: Traduz páginas web inteligentemente
+
+popup:
+  currentPage: Página atual
+  readyTitle: Pronto para traduzir
+  readyBody: Traduzir esta página para $targetLanguage.
+  translate: Traduzir esta página
+  restore: Mostrar original
+  translating: Traduzindo…
+  translated: Traduzido para $targetLanguage
+  idle: Página não traduzida
+  error: Falha ao traduzir
+  progress: "$1% traduzido"
+  restricted: LingoLens não pode executar esta página
+  retry: Tentar novamente
+  reloadPage: Recarregar página
+  settings: Configurações
+
+options:
+  title: Configurações
+  general: Geral
+  appearance: Aparência
+  translation: Tradução
+  sites: Sites
+  shortcuts: Atalhos
+  about: Sobre
+  theme: Tema
+  themeSystem: Sistema
+  themeLight: Claro
+  themeDark: Escuro
+  uiLanguage: Idioma da interface
+  uiLanguageBrowser: Padrão do navegador
+  designPreview: Vista prévia de design
+  designPreviewBody: Componentes de exemplo renderizados apenas com tokens de tema semânticos.
+  comingSoon: Esta seção será implementada na próxima etapa.
+  generalDescription: Idiomas e motor de tradução padrão.
+  sourceLanguage: Idioma de origem
+  targetLanguage: Idioma de destino
+  engine: Motor
+  engineNames:
+    google: Google Tradutor
+    bing: Tradutor Bing
+    yandex: Tradutor Yandex
+  autoDetect: Detecção automática
+  translationDescription: Escolha como a tradução deve se comportar na página.
+  autoTranslate: Tradução automática
+  autoTranslateDescription: Traduzir páginas automaticamente quando carregam.
+  selectionTranslation: Tradução de seleção
+  selectionTranslationDescription: Mostrar um botão de tradução ao selecionar texto.
+  sitesDescription: Controla quais sites são sempre ou nunca traduzidos.
+  addSiteRule: Add site rule
+  sitePattern: Site pattern
+  sitePatternPlaceholder: "example.com or *.example.com"
+  siteBehavior: Behavior
+  alwaysTranslate: Always translate
+  neverTranslate: Never translate
+  removeSiteRule: Remove
+  noSiteRules: No site rules yet.
+  grantPermission: Conceder permissão
+  revokePermission: Revogar permissão
+  permissionGranted: Permissão concedida
+  permissionNeeded: Permissão necessária
+  permissionNotNeeded: Permissão não necessária
+  invalidPattern: "Digite um padrão de host válido como example.com ou *.example.com"
+  languagePreferences: Preferências de idioma
+  manageShortcuts: Gerenciar atalhos
+  themeDescription: Escolha como o LingoLens parece.
+  shortcutsDescription: Atalhos de teclado são gerenciados pelo navegador.
+  openShortcutSettings: Abrir configurações de atalhos
+  shortcutNotConfigurable: Este navegador não permite configurar atalhos.
+  noShortcuts: Nenhum atalho disponível.
+  ruleBehavior: Comportamento
+  clearCache: Limpar cache de tradução
+  clearCacheDescription: Remover as traduções em cache de todos os motores.
+  clearCacheAction: Limpar cache
+  aboutDescription: LingoLens traduz páginas e texto selecionado privadamente no seu navegador.
+  version: Versão
+  homepage: Página principal
+  privacy: Privacidade
+  reportIssue: Reportar problema
+  buttons: Botões
+  primary: Primário
+  secondary: Secundário
+  ghost: Fantasma
+  danger: Perigo
+  switchExample: Interruptor de exemplo
+  switchDescription: Os interruptores usam o mesmo conjunto de tokens de tema.
+
+common:
+  loading: Carregando…
+
+selection:
+  title: Tradução
+  loading: Traduzindo…
+  error: Falha ao traduzir
+  copy: Copiar
+  copied: Copiado
+  close: Fechar
+  retry: Tentar novamente
+  tooLong: A seleção é muito longa. Selecione menos texto.
+  empty: Selecione algum texto primeiro.
+  copyError: Não foi possível copiar a tradução.
+
+contextMenu:
+  translateSelection: Traduzir seleção com LingoLens

@@ -5,7 +5,7 @@ import {
   createShadowRootUi,
   type ShadowRootContentScriptUi,
 } from 'wxt/utils/content-script-ui/shadow-root';
-import { i18n } from '#i18n';
+import { i18n } from '@/core/i18n';
 import type {
   SelectionTranslateResponse,
   TranslationBatchRequest,

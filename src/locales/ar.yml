@@ -1,0 +1,108 @@
+extName: LingoLens – ترجمة صفحات الويب بذكاء
+extDescription: ترجمة صفحات الويب والنص المحدد بامتداد متصفح نظيف وسريع وجاهز للذكاء الاصطناعي.
+appName: LingoLens
+tagline: ترجمة صفحات الويب بذكاء
+
+popup:
+  currentPage: الصفحة الحالية
+  readyTitle: جاهز للترجمة
+  readyBody: ترجمة هذه الصفحة إلى $targetLanguage.
+  translate: ترجمة هذه الصفحة
+  restore: إظهار الأصلية
+  translating: جاري الترجمة…
+  translated: مترجمة إلى $targetLanguage
+  idle: الصفحة غير مترجمة
+  error: فشلت الترجمة
+  progress: "$1% مترجم"
+  restricted: لا يمكن لـ LingoLens العمل على هذه الصفحة
+  retry: حاول مرة أخرى
+  reloadPage: إعادة تحميل الصفحة
+  settings: إعدادات
+
+options:
+  title: إعدادات
+  general: عام
+  appearance: المظهر
+  translation: ترجمة
+  sites: مواقع
+  shortcuts: اختصارات
+  about: حول
+  theme: موضوع
+  themeSystem: نظام
+  themeLight: ضوء
+  themeDark: داكن
+  uiLanguage: لغة الواجهة
+  uiLanguageBrowser: متصفح افتراضي
+  designPreview: معاينة التصميم
+  designPreviewBody: مكونات نموذجية مُعروضة باستخدام رموز السمة الدلالية فقط.
+  comingSoon: سيتم تنفيذ هذا القسم في المرحلة التالية.
+  generalDescription: اللغات الافتراضية ومحرك الترجمة.
+  sourceLanguage: لغة المصدر
+  targetLanguage: لغة الهدف
+  engine: محرك
+  engineNames:
+    google: Google ترجمة
+    bing: بنج ترجمة
+    yandex: Yandex ترجمة
+  autoDetect: كشف تلقائي
+  translationDescription: اختر كيف يجب أن تعمل الترجمة على الصفحة.
+  autoTranslate: ترجمة تلقائية
+  autoTranslateDescription: عند تحميل الصفحات، ترجم تلقائياً.
+  selectionTranslation: ترجمة الاختيار
+  selectionTranslationDescription: عند تحديد النص، يظهر زر الترجمة.
+  sitesDescription: تحكم في المواقع التي تُترجم دائماً أو لا تُترجم أبداً.
+  addSiteRule: Add site rule
+  sitePattern: Site pattern
+  sitePatternPlaceholder: "example.com or *.example.com"
+  siteBehavior: Behavior
+  alwaysTranslate: Always translate
+  neverTranslate: Never translate
+  removeSiteRule: Remove
+  noSiteRules: No site rules yet.
+  grantPermission: منح إذن
+  revokePermission: إلغاء الإذن
+  permissionGranted: الإذن مُمنَح
+  permissionNeeded: الصلاحية مطلوبة
+  permissionNotNeeded: لا صلاحية مطلوبة
+  invalidPattern: "أدخل نمط اسم مضيف صالح مثل example.com أو *.example.com"
+  languagePreferences: تفضيلات اللغة
+  manageShortcuts: إدارة الاختصارات
+  themeDescription: اختار شكل LingoLens.
+  shortcutsDescription: تتم إدارة اختصارات لوحة المفاتيح بواسطة المتصفح.
+  openShortcutSettings: فتح إعدادات الاختصارات
+  shortcutNotConfigurable: لا يسمح بهذا المتصفح بتكوين الاختصارات.
+  noShortcuts: لا توجد اختصارات متاحة.
+  ruleBehavior: سلوك القواعد
+  clearCache: مسح ذاكرة الترجمة
+  clearCacheDescription: مسح ذاكرة الترجمة لجميع المحركات.
+  clearCacheAction: مسح ذاكرة
+  aboutDescription: LingoLens translates pages and selected text privately in your browser.
+  version: نسخة
+  homepage: صفحة رئيسية
+  privacy: خصوصية
+  reportIssue: إبلاغ عن مشكلة
+  buttons: أزرار
+  primary: أساسي
+  secondary: ثانوي
+  ghost: " phantom"
+  danger: خطر
+  switchExample: مثال المفتاح
+  switchDescription: تستخدم المفاتيح نفس مجموعة رموز السمة.
+
+common:
+  loading: جاري التحميل…
+
+selection:
+  title: ترجمة
+  loading: جاري الترجمة…
+  error: فشلت الترجمة
+  copy: نسخ
+  copied: تم النسخ
+  close: إغلاق
+  retry: إعادة المحاولة
+  tooLong: التحديد طويل جداً. حدد نصاً أقل.
+  empty: حدد بعض النص أولاً.
+  copyError: لا يمكن نسخ الترجمة.
+
+contextMenu:
+  translateSelection: مع LingoLens ترجمة الاختيار

@@ -58,6 +58,7 @@ describe('settings schema', () => {
         }),
       ).toEqual({
         theme: 'dark',
+        uiLanguage: 'browser',
         sourceLanguage: 'de',
         targetLanguage: 'fr',
         engine: 'yandex',

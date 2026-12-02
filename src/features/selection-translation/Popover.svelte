@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { Readable } from 'svelte/store';
-import { i18n } from '#i18n';
 import Button from '@/ui/components/Button.svelte';
+import { i18n } from '@/ui/i18n.svelte';
 import type { PopoverState } from './controller';
 
 let {

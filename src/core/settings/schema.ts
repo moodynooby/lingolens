@@ -14,6 +14,25 @@ export type EngineId = (typeof engineIds)[number];
 export const siteRuleModes = ['always', 'never'] as const;
 export type SiteRuleMode = (typeof siteRuleModes)[number];
 
+/**
+ * UI locales shipped with the extension. `browser` resolves to the browser's
+ * UI language (or nearest supported locale) at runtime.
+ */
+export const uiLocaleCodes = [
+  'en',
+  'es',
+  'fr',
+  'de',
+  'pt_BR',
+  'ru',
+  'zh_CN',
+  'ja',
+  'ko',
+  'ar',
+] as const;
+export type UiLocaleCode = (typeof uiLocaleCodes)[number];
+export type UiLanguage = 'browser' | UiLocaleCode;
+
 export interface SiteRule {
   /** Stable id for list rendering and removal. */
   id: string;
@@ -24,6 +43,8 @@ export interface SiteRule {
 
 export interface Settings {
   theme: ThemePreference;
+  /** In-app UI language. `browser` follows the browser locale. */
+  uiLanguage: UiLanguage;
   /** ISO 639-1 code or `auto`. */
   sourceLanguage: string;
   /** ISO 639-1 code. */
@@ -39,6 +60,7 @@ export interface Settings {
 
 export const defaultSettings: Settings = {
   theme: 'system',
+  uiLanguage: 'browser',
   sourceLanguage: 'auto',
   targetLanguage: 'en',
   engine: 'google',
@@ -60,6 +82,14 @@ export function isEngineId(value: unknown): value is EngineId {
 
 export function isSiteRuleMode(value: unknown): value is SiteRuleMode {
   return typeof value === 'string' && (siteRuleModes as readonly string[]).includes(value);
+}
+
+export function isUiLocaleCode(value: unknown): value is UiLocaleCode {
+  return typeof value === 'string' && (uiLocaleCodes as readonly string[]).includes(value);
+}
+
+export function isUiLanguage(value: unknown): value is UiLanguage {
+  return value === 'browser' || isUiLocaleCode(value);
 }
 
 function isNonEmptyString(value: unknown): value is string {
@@ -109,6 +139,7 @@ export function normalizeSettings(value: unknown): Settings {
 
   return {
     theme: isThemePreference(raw.theme) ? raw.theme : defaultSettings.theme,
+    uiLanguage: isUiLanguage(raw.uiLanguage) ? raw.uiLanguage : defaultSettings.uiLanguage,
     sourceLanguage: normalizeLanguage(raw.sourceLanguage, defaultSettings.sourceLanguage, true),
     targetLanguage: normalizeLanguage(raw.targetLanguage, defaultSettings.targetLanguage, false),
     engine: isEngineId(raw.engine) ? raw.engine : defaultSettings.engine,

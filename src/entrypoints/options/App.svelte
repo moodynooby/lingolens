@@ -1,6 +1,5 @@
 <script lang="ts">
 import { onMount } from 'svelte';
-import { i18n } from '#i18n';
 import { browser } from '#imports';
 import { messenger } from '@/core/messaging/messenger';
 import {
@@ -19,6 +18,7 @@ import Logo from '@/ui/components/Logo.svelte';
 import Select from '@/ui/components/Select.svelte';
 import Switch from '@/ui/components/Switch.svelte';
 import ThemeToggle from '@/ui/components/ThemeToggle.svelte';
+import { i18n } from '@/ui/i18n.svelte';
 import { settingsStore } from '@/ui/stores/settings';
 
 type Section = 'general' | 'appearance' | 'translation' | 'sites' | 'shortcuts' | 'about';
@@ -445,6 +445,18 @@ onMount(() => {
               rel="noreferrer"
             >
               GitHub Issues
+            </a>
+          </div>
+          <div class="divider"></div>
+          <div class="row">
+            <span class="row-label">{i18n.t('options.improveTranslation')}</span>
+            <a
+              class="link"
+              href="https://github.com/lingolens/lingolens/blob/main/CONTRIBUTING.md#improve-translations"
+              target="_blank"
+              rel="noreferrer"
+            >
+              CONTRIBUTING.md
             </a>
           </div>
         </div>

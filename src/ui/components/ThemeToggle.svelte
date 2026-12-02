@@ -1,8 +1,8 @@
 <script lang="ts">
 import { onMount } from 'svelte';
-import { i18n } from '#i18n';
 import type { ThemePreference } from '@/core/settings/schema';
 import { settings } from '@/core/settings/store';
+import { i18n } from '@/ui/i18n.svelte';
 
 let { compact = false }: { compact?: boolean } = $props();
 

@@ -31,6 +31,8 @@ options:
   themeSystem: System
   themeLight: Light
   themeDark: Dark
+  uiLanguage: Interface language
+  uiLanguageBrowser: Browser default
   designPreview: Design preview
   designPreviewBody: Shared components consume semantic theme tokens only.
   comingSoon: This section will be implemented in the next milestone.
@@ -79,6 +81,7 @@ options:
   homepage: Homepage
   privacy: Privacy
   reportIssue: Report issue
+  improveTranslation: Improve translation
   buttons: Buttons
   primary: Primary
   secondary: Secondary

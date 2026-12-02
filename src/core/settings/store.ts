@@ -9,10 +9,12 @@ import { defaultSettings, normalizeSettings, type Settings } from './schema';
  */
 export const settings = storage.defineItem<Settings>('local:settings', {
   fallback: defaultSettings,
-  version: 2,
+  version: 3,
   migrations: {
     // v1 -> v2: add `selectionTranslation` and `siteRules`, drop retired engines.
     2: (oldValue: unknown) => normalizeSettings(oldValue),
+    // v2 -> v3: add `uiLanguage`.
+    3: (oldValue: unknown) => normalizeSettings(oldValue),
   },
 });
 
