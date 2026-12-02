@@ -1,17 +1,14 @@
 extName: LingoLens – 智能翻译网页
 extDescription: 使用干净、快速、AI 就绪的浏览器扩展翻译网页和选定文本。
 appName: LingoLens
-tagline: 智能翻译网页
 
 popup:
-  currentPage: 当前页面
   readyTitle: 准备好翻译
   readyBody: 将此页面翻译成 $targetLanguage。
   translate: 翻译此页面
   restore: 显示原文
   translating: 正在翻译…
   translated: 已翻译成 $targetLanguage
-  idle: 页面未翻译
   error: 翻译失败
   progress: "$1% 翻译完成"
   restricted: LingoLens 无法在该页面上运行
@@ -33,10 +30,6 @@ options:
   themeDark: 深色
   uiLanguage: 界面语言
   uiLanguageBrowser: 浏览器默认语言
-  designPreview: 设计预览
-  designPreviewBody: 使用当前配置渲染的示例组件。
-  comingSoon: 此部分将在下一个里程碑中实现。
-  generalDescription: 默认语言和翻译引擎。
   sourceLanguage: 源语言
   targetLanguage: 目标语言
   engine: 引擎
@@ -54,23 +47,17 @@ options:
   addSiteRule: Add site rule
   sitePattern: Site pattern
   sitePatternPlaceholder: "example.com or *.example.com"
-  siteBehavior: Behavior
   alwaysTranslate: Always translate
   neverTranslate: Never translate
   removeSiteRule: Remove
   noSiteRules: No site rules yet.
   grantPermission: 授权
   revokePermission: 撤销授权
-  permissionGranted: 已授权
-  permissionNeeded: 需要授权
-  permissionNotNeeded: 无需授权
   invalidPattern: "输入有效的主机名，如 example.com 或 *.example.com"
   languagePreferences: 语言偏好
   manageShortcuts: 管理快捷键
   themeDescription: 选择 LingoLens 的外观。
   shortcutsDescription: 快捷键由浏览器管理。
-  openShortcutSettings: 打开快捷键设置
-  shortcutNotConfigurable: 此浏览器不允许配置快捷键。
   noShortcuts: 无可用快捷键。
   ruleBehavior: 规则行为
   clearCache: 清除翻译缓存
@@ -81,13 +68,7 @@ options:
   homepage: 主页
   privacy: 隐私
   reportIssue: 报告问题
-  buttons: 按钮
-  primary: 主要
-  secondary: 次要
-  ghost: 鬼魅
-  danger: 危险
-  switchExample: 示例开关
-  switchDescription: 开关使用相同的主题标记集合。
+  improveTranslation: 改进翻译
 
 common:
   loading: 加载中…
@@ -106,3 +87,12 @@ selection:
 
 contextMenu:
   translateSelection: 用 LingoLens 翻译选区
+errors:
+  generic: 出现了一些问题，请重试。
+  network: 无法连接翻译服务，请检查网络连接。
+  rateLimited: 请求过于频繁，请稍等片刻后重试。
+  unsupportedLanguage: 不支持该语言对。
+  engineUnavailable: 该翻译引擎当前不可用。
+  invalidResponse: 翻译服务返回了无法使用的结果。
+  aborted: 翻译已取消。
+  notInjected: LingoLens 无法在此页面启动，请重新加载页面后重试。

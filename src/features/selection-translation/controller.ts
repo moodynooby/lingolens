@@ -5,7 +5,7 @@ import {
   createShadowRootUi,
   type ShadowRootContentScriptUi,
 } from 'wxt/utils/content-script-ui/shadow-root';
-import { i18n } from '@/core/i18n';
+import { t } from '@/core/i18n';
 import type {
   SelectionTranslateResponse,
   TranslationBatchRequest,
@@ -136,11 +136,11 @@ export class SelectionTranslationController {
     const rect = anchor ?? getSelectionRect(selection);
     this.last = { text: selected, anchor: rect };
 
-    if (!selected) return this.showLocalError(i18n.t('selection.empty'), rect);
+    if (!selected) return this.showLocalError(t('selection.empty'), rect);
     if (selected.length > MAX_SELECTION_LENGTH) {
-      return this.showLocalError(i18n.t('selection.tooLong'), rect);
+      return this.showLocalError(t('selection.tooLong'), rect);
     }
-    if (!isValidSelection(selected)) return this.showLocalError(i18n.t('selection.empty'), rect);
+    if (!isValidSelection(selected)) return this.showLocalError(t('selection.empty'), rect);
 
     let settings: SelectionTranslationSettings;
     try {
@@ -195,7 +195,7 @@ export class SelectionTranslationController {
 
       const translation = response.texts[0] ?? '';
       if (!translation) {
-        const message = i18n.t('selection.error');
+        const message = t('selection.error');
         this.setState({ loading: false, error: message });
         return { ok: false, error: { code: 'invalid_response', message } };
       }
@@ -334,7 +334,7 @@ export class SelectionTranslationController {
 
     const ctx = this.ctx;
     if (!ctx) {
-      return Promise.reject(new TranslationError('invalid_response', i18n.t('selection.error')));
+      return Promise.reject(new TranslationError('invalid_response', t('selection.error')));
     }
 
     this.uiPromise = this.createUi(ctx)
@@ -395,7 +395,7 @@ export class SelectionTranslationController {
     try {
       await navigator.clipboard.writeText(translation);
     } catch {
-      this.setState({ error: i18n.t('selection.copyError') });
+      this.setState({ error: t('selection.copyError') });
       return;
     }
 

@@ -1,17 +1,14 @@
 extName: LingoLens – Traduce páginas web inteligentemente
 extDescription: "Traduce páginas web y texto seleccionado con una extensión de navegador limpia, rápida y preparada para IA."
 appName: LingoLens
-tagline: Traduce páginas web inteligentemente
 
 popup:
-  currentPage: Página actual
   readyTitle: Listo para traducir
   readyBody: Traducir esta página a $targetLanguage.
   translate: Traducir esta página
   restore: Mostrar original
   translating: Traduciendo…
   translated: Traducido a $targetLanguage
-  idle: La página no está traducida
   error: La traducción falló
   progress: "$1% traducido"
   restricted: LingoLens no puede ejecutarse en esta página
@@ -33,10 +30,6 @@ options:
   themeDark: Oscuro
   uiLanguage: Idioma de la interfaz
   uiLanguageBrowser: Predeterminado del navegador
-  designPreview: Vista previa de diseño
-  designPreviewBody: Así se verán los componentes con la configuración actual.
-  comingSoon: Esta sección se implementará en el próximo hito.
-  generalDescription: Idiomas predeterminados y motor de traducción.
   sourceLanguage: Idioma de origen
   targetLanguage: Idioma de destino
   engine: Motor
@@ -54,23 +47,17 @@ options:
   addSiteRule: Add site rule
   sitePattern: Site pattern
   sitePatternPlaceholder: "example.com or *.example.com"
-  siteBehavior: Behavior
   alwaysTranslate: Always translate
   neverTranslate: Never translate
   removeSiteRule: Remove
   noSiteRules: No site rules yet.
   grantPermission: Conceder permiso
   revokePermission: Revocar permiso
-  permissionGranted: Permiso concedido
-  permissionNeeded: Permiso necesario
-  permissionNotNeeded: Permiso no necesario
   invalidPattern: "Introduce un patrón de nombre de host válido como example.com o *.example.com"
   languagePreferences: Preferencias de idioma
   manageShortcuts: Gestionar atajos
   themeDescription: Elige cómo se ve LingoLens.
   shortcutsDescription: Los atajos de teclado los gestiona tu navegador.
-  openShortcutSettings: Abrir ajustes de atajos
-  shortcutNotConfigurable: Este navegador no permite configurar atajos.
   noShortcuts: No hay atajos disponibles.
   ruleBehavior: Comportamiento
   clearCache: Borrar caché de traducción
@@ -81,13 +68,7 @@ options:
   homepage: Página principal
   privacy: Privacidad
   reportIssue: Informar de un problema
-  buttons: Botones
-  primary: Primario
-  secondary: Secundario
-  ghost: Fantasma
-  danger: Peligro
-  switchExample: Interruptor de ejemplo
-  switchDescription: Los interruptores usan el mismo conjunto de tokens de tema.
+  improveTranslation: Mejorar la traducción
 
 common:
   loading: Cargando…
@@ -106,3 +87,12 @@ selection:
 
 contextMenu:
   translateSelection: Traducir selección con LingoLens
+errors:
+  generic: Algo ha ido mal. Inténtalo de nuevo.
+  network: No se pudo conectar con el servicio de traducción. Comprueba tu conexión.
+  rateLimited: Demasiadas solicitudes. Espera un momento e inténtalo de nuevo.
+  unsupportedLanguage: Este par de idiomas no es compatible.
+  engineUnavailable: Este motor de traducción no está disponible ahora mismo.
+  invalidResponse: El servicio de traducción devolvió una respuesta no válida.
+  aborted: La traducción se ha cancelado.
+  notInjected: LingoLens no pudo iniciarse en esta página. Recárgala e inténtalo de nuevo.

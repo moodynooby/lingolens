@@ -29,7 +29,13 @@ export function setUiLanguage(language: UiLanguage) {
 }
 
 export type { UiLanguage, UiLocaleCode };
-export { getLocaleDirection, getUiLanguage, resolveUiLanguage, supportedUiLocales };
+export {
+  getLocaleDirection,
+  getResolvedLocale,
+  getUiLanguage,
+  resolveUiLanguage,
+  supportedUiLocales,
+};
 
 export function t(key: string, subs?: string | string[] | Record<string, string | number>): string {
   // Read reactive state so Svelte tracks locale changes.
@@ -37,10 +43,6 @@ export function t(key: string, subs?: string | string[] | Record<string, string 
   void resolvedLocale;
   return coreT(key, subs);
 }
-
-export const i18n = {
-  t,
-};
 
 export function applyDocumentLanguage(language: UiLanguage): UiLocaleCode {
   const resolved = resolveUiLanguage(language);

@@ -44,7 +44,7 @@ Before you ask for a merge, all of these must pass: `lint`, `typecheck`, `test`,
 - Svelte 5 only, with runes (`$state`, `$props`). No CSS framework, React, or Vue.
 - Reuse `src/ui/components/` (`Button`, `Switch`, `ThemeToggle`, `Logo`) before adding a component.
 - Style with semantic `--ll-*` tokens from `src/ui/theme/`. Raw color values belong in `tokens.css`.
-- All user-facing strings go in `src/locales/en.yml` and are read with `i18n.t('key')` from `#i18n`.
+- All user-facing strings go in `src/locales/*.yml` and are read with `t('key')` from `@/core/i18n` (or `@/ui/i18n.svelte` inside components). Every locale defines every `en.yml` key.
 - Modules are kebab-case. Svelte components are PascalCase.
 - Message names are `domain.action` (for example `translation.batch`, `page.getStatus`).
 - Error codes are lowercase snake_case (for example `rate_limited`).
@@ -66,6 +66,8 @@ Before you ask for a merge, all of these must pass: `lint`, `typecheck`, `test`,
 **Use the anylang scheduler once.** `Scheduler.translate` already batches. Do not batch again in the background.
 
 **Cache keys include the engine.** `SchedulerWithCache`'s cache key does not include the engine, so the cache instance must. Always include engine, source language, and target language.
+
+**Editing locale YAML.** `src/locales/*.yml` is parsed at build time by `scripts/vite-plugin-locales.mjs` and emitted as a JSON module, so no YAML parser reaches the bundle. Malformed YAML, list values, and non-string scalars (YAML reads bare `yes`/`no`/`1.2` as booleans/numbers) fail the build. Edit these files with the `yaml` package's Document API — `parseDocument` → `setIn`/`deleteIn` → `toString({ indent: 2 })` — or a patch that copies the existing indentation exactly; never re-indent a block by hand. Nesting is two spaces per level. Every locale must define every `en.yml` key: `tests/unit/i18n.test.ts` parses the files the same way the build does and fails on a missing key, a key `t()` is called with, or a key `en.yml` does not have. Placeholders are `$1` (positional) and `$name` (named, for example `$targetLanguage`).
 
 **Manifest.** Firefox minimum is 140 (`strict_min_version`), and `data_collection_permissions` with `websiteContent` is required because page text is sent to providers. Host permissions are the exact provider hosts only. Do not add `<all_urls>`. Adding a host is a manifest change and a store review. `pnpm check:manifest` asserts both built manifests; expected permissions are `storage`, `activeTab`, `scripting`, plus `contextMenus` on Chrome or `menus` on Firefox. Update the checker in the same change as any intentional permission change.
 

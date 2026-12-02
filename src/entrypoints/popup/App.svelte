@@ -1,13 +1,17 @@
 <script lang="ts">
 import { onMount } from 'svelte';
 import { browser } from '#imports';
-import type { PageStatus, TranslationErrorPayload } from '@/core/messaging/contracts';
+import type {
+  PageStatus,
+  TranslationErrorCode,
+  TranslationErrorPayload,
+} from '@/core/messaging/contracts';
 import { messenger } from '@/core/messaging/messenger';
 import { defaultSettings, normalizeSettings, type Settings } from '@/core/settings/schema';
 import { settings, updateSettings } from '@/core/settings/store';
-import { languageOptions } from '@/core/translation/languages';
+import { getLanguageLabel, languageOptions } from '@/core/translation/languages';
 import Select from '@/ui/components/Select.svelte';
-import { applyDocumentLanguage, i18n } from '@/ui/i18n.svelte';
+import { applyDocumentLanguage, getResolvedLocale, t } from '@/ui/i18n.svelte';
 
 type UiPageState = PageStatus['state'] | 'restricted';
 
@@ -32,6 +36,7 @@ let tabId = $state<number | undefined>(undefined);
 
 const status = $derived(pageState.state);
 const targetLanguage = $derived(currentSettings.targetLanguage);
+const targetLanguageLabel = $derived(getLanguageLabel(targetLanguage, getResolvedLocale()));
 const isRestricted = $derived(status === 'restricted');
 const isTranslating = $derived(status === 'translating');
 const isTranslated = $derived(status === 'translated');
@@ -114,6 +119,11 @@ async function patchSetting(patch: Partial<Settings>): Promise<void> {
   applyDocumentLanguage(currentSettings.uiLanguage);
 }
 
+function toErrorPayload(error: unknown): TranslationErrorPayload {
+  const message = error instanceof Error ? error.message : String(error);
+  return { code: isContextInvalidated(message) ? 'not_injected' : 'unknown', message };
+}
+
 async function translate(): Promise<void> {
   if (!tabId || isRestricted) return;
   busy = true;
@@ -123,6 +133,8 @@ async function translate(): Promise<void> {
     if (!result.ok) {
       actionError = result.error;
     }
+  } catch (error) {
+    actionError = toErrorPayload(error);
   } finally {
     busy = false;
     await refreshStatus();
@@ -138,6 +150,8 @@ async function restore(): Promise<void> {
     if (!result.ok) {
       actionError = result.error;
     }
+  } catch (error) {
+    actionError = toErrorPayload(error);
   } finally {
     busy = false;
     await refreshStatus();
@@ -164,11 +178,12 @@ async function openShortcuts(): Promise<void> {
 }
 
 function statusLabel(current: UiPageState): string {
-  if (current === 'translating') return i18n.t('popup.translating');
-  if (current === 'translated') return i18n.t('popup.translated', targetLanguage);
-  if (current === 'error') return i18n.t('popup.error');
-  if (current === 'restricted') return i18n.t('popup.restricted');
-  return i18n.t('popup.readyTitle');
+  if (current === 'translating') return t('popup.translating');
+  if (current === 'translated')
+    return t('popup.translated', { targetLanguage: targetLanguageLabel });
+  if (current === 'error') return t('popup.error');
+  if (current === 'restricted') return t('popup.restricted');
+  return t('popup.readyTitle');
 }
 
 function statusTone(current: UiPageState): string {
@@ -178,14 +193,26 @@ function statusTone(current: UiPageState): string {
   return 'tone-muted';
 }
 
+const ERROR_KEYS: Record<TranslationErrorCode, string> = {
+  network: 'errors.network',
+  rate_limited: 'errors.rateLimited',
+  unsupported_language: 'errors.unsupportedLanguage',
+  engine_unavailable: 'errors.engineUnavailable',
+  invalid_response: 'errors.invalidResponse',
+  aborted: 'errors.aborted',
+  restricted_page: 'popup.restricted',
+  not_injected: 'errors.notInjected',
+  unknown: 'errors.generic',
+};
+
+function isContextInvalidated(message: string): boolean {
+  return /context invalidated|receiving end does not exist|message port closed/i.test(message);
+}
+
 function errorMessage(error: TranslationErrorPayload | null | undefined): string | null {
   if (!error) return null;
-  const code = error.code;
-  if (code === 'restricted_page') return i18n.t('popup.restricted');
-  if (code === 'network') return i18n.t('errors.network');
-  if (code === 'rate_limited') return i18n.t('errors.rateLimited');
-  if (code === 'unsupported_language') return i18n.t('errors.unsupportedLanguage');
-  return error.message || i18n.t('errors.generic');
+  if (isContextInvalidated(error.message)) return t('popup.reloadPage');
+  return t(ERROR_KEYS[error.code] ?? 'errors.generic');
 }
 
 const displayError = $derived(errorMessage(actionError ?? pageState.error));
@@ -194,17 +221,17 @@ const displayError = $derived(errorMessage(actionError ?? pageState.error));
 <main class="popup">
   <header class="hero">
     <div>
-      <p class="eyebrow">{i18n.t('appName')}</p>
+      <p class="eyebrow">{t('appName')}</p>
       <h1>{statusLabel(status)}</h1>
       <p class="lede">
         {#if isRestricted}
-          {i18n.t('popup.restricted')}
+          {t('popup.restricted')}
         {:else if isTranslated}
-          {i18n.t('popup.translated', targetLanguage)}
-        {:else if isTranslating}
-          {i18n.t('popup.progress', String(progress))}
-        {:else}
-          {i18n.t('popup.readyBody', targetLanguage)}
+          {t('popup.translated', { targetLanguage: targetLanguageLabel })}
+          {:else if isTranslating}
+          {t('popup.progress', String(progress))}
+          {:else}
+          {t('popup.readyBody', { targetLanguage: targetLanguageLabel })}
         {/if}
       </p>
     </div>
@@ -215,18 +242,18 @@ const displayError = $derived(errorMessage(actionError ?? pageState.error));
     <div class="action-row">
       {#if isTranslated}
         <button class="button secondary" disabled={busy || isRestricted} onclick={restore}>
-          {i18n.t('popup.restore')}
+          {t('popup.restore')}
         </button>
         <button class="button primary" disabled={busy || isRestricted} onclick={translate}>
-          {i18n.t('popup.retry')}
+          {t('popup.retry')}
         </button>
       {:else}
         <button class="button primary" disabled={busy || isRestricted || isTranslating} onclick={translate}>
-          {isTranslating ? i18n.t('popup.translating') : i18n.t('popup.translate')}
+          {isTranslating ? t('popup.translating') : t('popup.translate')}
         </button>
         {#if status === 'error'}
           <button class="button secondary" disabled={busy || isRestricted} onclick={retry}>
-            {i18n.t('popup.retry')}
+            {t('popup.retry')}
           </button>
         {/if}
       {/if}
@@ -237,13 +264,13 @@ const displayError = $derived(errorMessage(actionError ?? pageState.error));
     {/if}
 
     {#if isRestricted}
-      <p class="message muted">{i18n.t('popup.restricted')}</p>
+      <p class="message muted">{t('popup.restricted')}</p>
     {/if}
   </section>
 
   <section class="card">
     <Select
-      label={i18n.t('popup.targetLanguage')}
+      label={t('options.targetLanguage')}
       options={targetOptions}
       value={targetLanguage}
       disabled={busy}
@@ -252,8 +279,8 @@ const displayError = $derived(errorMessage(actionError ?? pageState.error));
   </section>
 
   <footer class="footer">
-    <button class="link-button" onclick={openOptions}>{i18n.t('popup.settings')}</button>
-    <button class="link-button" onclick={openShortcuts}>{i18n.t('options.shortcuts')}</button>
+    <button class="link-button" onclick={openOptions}>{t('popup.settings')}</button>
+    <button class="link-button" onclick={openShortcuts}>{t('options.shortcuts')}</button>
   </footer>
 </main>
 

@@ -1,11 +1,13 @@
 import { resolve } from 'node:path';
 import { defineConfig } from 'wxt';
+import { localesPlugin } from './scripts/vite-plugin-locales.mjs';
 
 export default defineConfig({
   srcDir: 'src',
   manifestVersion: 3,
   modules: ['@wxt-dev/module-svelte', '@wxt-dev/auto-icons', '@wxt-dev/i18n/module'],
   imports: false,
+  vite: () => ({ plugins: [localesPlugin()] }),
   autoIcons: {
     baseIconPath: resolve('src/assets/icon.svg'),
   },

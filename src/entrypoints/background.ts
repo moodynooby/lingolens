@@ -1,5 +1,5 @@
 import { browser, defineBackground } from '#imports';
-import { i18n } from '@/core/i18n';
+import { t } from '@/core/i18n';
 import type { RequestResult } from '@/core/messaging/contracts';
 import { messenger } from '@/core/messaging/messenger';
 import { engineIds } from '@/core/settings/schema';
@@ -48,7 +48,7 @@ function createSelectionMenu(): void {
   try {
     menus.create({
       id: SELECTION_MENU_ID,
-      title: i18n.t('contextMenu.translateSelection'),
+      title: t('contextMenu.translateSelection'),
       contexts: ['selection'],
     });
   } catch (error) {

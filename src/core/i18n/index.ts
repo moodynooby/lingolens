@@ -1,82 +1,16 @@
+import localeMessages from 'virtual:locales';
 import { type UiLanguage, type UiLocaleCode, uiLocaleCodes } from '@/core/settings/schema';
 
-export type LocaleMessages = Record<string, unknown>;
 export type { UiLanguage, UiLocaleCode };
 
 const RTL_LOCALES = new Set<UiLocaleCode>(['ar']);
 
-const localeModules = import.meta.glob('/src/locales/*.{yml,yaml}', {
-  eager: true,
-  query: '?raw',
-  import: 'default',
-}) as Record<string, string>;
-
-function parseSimpleYaml(source: string): LocaleMessages {
-  const root: LocaleMessages = {};
-  const stack: { indent: number; obj: LocaleMessages }[] = [{ indent: -1, obj: root }];
-
-  for (const rawLine of source.split(/\r?\n/)) {
-    if (!rawLine.trim() || rawLine.trimStart().startsWith('#')) continue;
-    const indent = rawLine.match(/^ */)?.[0].length ?? 0;
-    const match = rawLine.match(/^(\s*)([^:#]+):(?:\s*(.*))?$/);
-    if (!match) continue;
-    const [, , rawKey, rawValue = ''] = match;
-    if (rawKey === undefined) continue;
-    const key = rawKey.trim();
-    const value = rawValue.trim();
-
-    while (stack.length > 1 && indent <= (stack[stack.length - 1]?.indent ?? -1)) {
-      stack.pop();
-    }
-    const parent = stack[stack.length - 1]?.obj ?? root;
-
-    if (value === '') {
-      const child: LocaleMessages = {};
-      parent[key] = child;
-      stack.push({ indent, obj: child });
-      continue;
-    }
-
-    parent[key] = unquote(value);
-  }
-
-  return root;
-}
-
-function unquote(value: string): string {
-  if (
-    (value.startsWith('"') && value.endsWith('"')) ||
-    (value.startsWith("'") && value.endsWith("'"))
-  ) {
-    const inner = value.slice(1, -1);
-    if (value.startsWith('"')) {
-      return inner.replace(/\\n/g, '\n').replace(/\\"/g, '"').replace(/\\\\/g, '\\');
-    }
-    return inner.replace(/''/g, "'");
-  }
-  return value;
-}
-
-function flattenMessages(obj: LocaleMessages, prefix = ''): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const [key, value] of Object.entries(obj)) {
-    const id = prefix ? `${prefix}.${key}` : key;
-    if (value && typeof value === 'object' && !Array.isArray(value)) {
-      Object.assign(out, flattenMessages(value as LocaleMessages, id));
-    } else if (typeof value === 'string') {
-      out[id] = value;
-    }
-  }
-  return out;
-}
-
+/** Flattened `dotted.key` maps, produced at build time by scripts/vite-plugin-locales.mjs. */
 const messagesByLocale: Partial<Record<UiLocaleCode, Record<string, string>>> = {};
 
-for (const [path, raw] of Object.entries(localeModules)) {
-  const match = path.match(/\/([^/]+)\.(?:ya?ml)$/);
-  const code = match?.[1];
-  if (!code || !uiLocaleCodes.includes(code as UiLocaleCode)) continue;
-  messagesByLocale[code as UiLocaleCode] = flattenMessages(parseSimpleYaml(raw));
+for (const code of uiLocaleCodes) {
+  const messages = localeMessages[code];
+  if (messages) messagesByLocale[code] = messages;
 }
 
 let currentUiLanguage: UiLanguage = 'browser';
@@ -178,17 +112,8 @@ function applySubs(
       return subs[idx] ?? `$${n}`;
     });
   }
-  return msg.replace(/\$([a-zA-Z_][a-zA-Z0-9_]*)\$/g, (_, name: string) => {
+  return msg.replace(/\$([a-zA-Z_][a-zA-Z0-9_]*)/g, (_, name: string) => {
     const value = subs[name];
-    return value === undefined ? `$${name}$` : String(value);
+    return value === undefined ? `$${name}` : String(value);
   });
 }
-
-/**
- * Compatibility object for existing `import { i18n } from '@/core/i18n'` call sites.
- * `t` reads the current runtime locale.
- */
-export const i18n = {
-  t: (key: string, subs?: string | string[] | Record<string, string | number>): string =>
-    t(key, subs),
-};

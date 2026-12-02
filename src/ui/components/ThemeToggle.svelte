@@ -2,16 +2,16 @@
 import { onMount } from 'svelte';
 import type { ThemePreference } from '@/core/settings/schema';
 import { settings } from '@/core/settings/store';
-import { i18n } from '@/ui/i18n.svelte';
+import { t } from '@/ui/i18n.svelte';
 
 let { compact = false }: { compact?: boolean } = $props();
 
 let theme = $state<ThemePreference>('system');
 
 const options: { value: ThemePreference; label: string }[] = [
-  { value: 'system', label: i18n.t('options.themeSystem') },
-  { value: 'light', label: i18n.t('options.themeLight') },
-  { value: 'dark', label: i18n.t('options.themeDark') },
+  { value: 'system', label: t('options.themeSystem') },
+  { value: 'light', label: t('options.themeLight') },
+  { value: 'dark', label: t('options.themeDark') },
 ];
 
 onMount(() => {
@@ -38,7 +38,7 @@ async function choose(next: ThemePreference) {
 }
 </script>
 
-<div class="segmented" class:compact role="group" aria-label={i18n.t('options.theme')}>
+<div class="segmented" class:compact role="group" aria-label={t('options.theme')}>
   {#each options as option}
     <button
       type="button"

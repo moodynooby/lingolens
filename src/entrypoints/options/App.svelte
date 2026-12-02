@@ -9,8 +9,9 @@ import {
   type Settings,
   type SiteRule,
   type SiteRuleMode,
+  type UiLanguage,
 } from '@/core/settings/schema';
-import { languageOptions } from '@/core/translation/languages';
+import { getLanguageLabel, languageOptions } from '@/core/translation/languages';
 import { normalizeSitePattern, SitePatternError } from '@/features/site-rules/normalize';
 import Button from '@/ui/components/Button.svelte';
 import Field from '@/ui/components/Field.svelte';
@@ -18,7 +19,7 @@ import Logo from '@/ui/components/Logo.svelte';
 import Select from '@/ui/components/Select.svelte';
 import Switch from '@/ui/components/Switch.svelte';
 import ThemeToggle from '@/ui/components/ThemeToggle.svelte';
-import { i18n } from '@/ui/i18n.svelte';
+import { applyDocumentLanguage, supportedUiLocales, t } from '@/ui/i18n.svelte';
 import { settingsStore } from '@/ui/stores/settings';
 
 type Section = 'general' | 'appearance' | 'translation' | 'sites' | 'shortcuts' | 'about';
@@ -34,18 +35,18 @@ let commands = $state<{ name?: string; description?: string; shortcut?: string }
 let clearingCache = $state(false);
 
 const sections: { id: Section; label: () => string }[] = [
-  { id: 'general', label: () => i18n.t('options.general') },
-  { id: 'appearance', label: () => i18n.t('options.appearance') },
-  { id: 'translation', label: () => i18n.t('options.translation') },
-  { id: 'sites', label: () => i18n.t('options.sites') },
-  { id: 'shortcuts', label: () => i18n.t('options.shortcuts') },
-  { id: 'about', label: () => i18n.t('options.about') },
+  { id: 'general', label: () => t('options.general') },
+  { id: 'appearance', label: () => t('options.appearance') },
+  { id: 'translation', label: () => t('options.translation') },
+  { id: 'sites', label: () => t('options.sites') },
+  { id: 'shortcuts', label: () => t('options.shortcuts') },
+  { id: 'about', label: () => t('options.about') },
 ];
 
 const manifest = browser.runtime.getManifest();
 
 const sourceLanguageOptions = $derived([
-  { value: 'auto', label: i18n.t('options.autoDetect') },
+  { value: 'auto', label: t('options.autoDetect') },
   ...languageOptions(),
 ]);
 
@@ -54,14 +55,22 @@ const targetLanguageOptions = $derived(languageOptions());
 const engineOptions = $derived(
   engineIds.map((id) => ({
     value: id,
-    label: i18n.t(`options.engineNames.${id}` as never),
+    label: t(`options.engineNames.${id}` as never),
   })),
 );
 
 const themeOptions = $derived([
-  { value: 'system', label: i18n.t('options.themeSystem') },
-  { value: 'light', label: i18n.t('options.themeLight') },
-  { value: 'dark', label: i18n.t('options.themeDark') },
+  { value: 'system', label: t('options.themeSystem') },
+  { value: 'light', label: t('options.themeLight') },
+  { value: 'dark', label: t('options.themeDark') },
+]);
+
+const uiLanguageOptions = $derived([
+  { value: 'browser', label: t('options.uiLanguageBrowser') },
+  ...supportedUiLocales().map((code) => ({
+    value: code,
+    label: getLanguageLabel(code.replace('_', '-')),
+  })),
 ]);
 
 async function refreshPermissions(rules: SiteRule[]): Promise<void> {
@@ -91,9 +100,9 @@ async function addSiteRule(): Promise<void> {
     pattern = normalizeSitePattern(sitePattern);
   } catch (error) {
     if (error instanceof SitePatternError) {
-      siteError = i18n.t('options.invalidPattern');
+      siteError = t('options.invalidPattern');
     } else {
-      siteError = i18n.t('options.invalidPattern');
+      siteError = t('options.invalidPattern');
     }
     return;
   }
@@ -155,6 +164,7 @@ async function openShortcuts(): Promise<void> {
 onMount(() => {
   const unsub = settingsStore.subscribe((value) => {
     settings = value;
+    applyDocumentLanguage(value.uiLanguage);
     void refreshPermissions(value.siteRules);
   });
 
@@ -171,16 +181,16 @@ onMount(() => {
 </script>
 
 <svelte:head>
-  <title>{i18n.t('options.title')} – {i18n.t('appName')}</title>
+  <title>{t('options.title')} – {t('appName')}</title>
 </svelte:head>
 
 <div class="options">
   <aside class="sidebar">
     <div class="sidebar-brand">
       <Logo size={22} />
-      <span>{i18n.t('appName')}</span>
+      <span>{t('appName')}</span>
     </div>
-    <nav class="nav" aria-label={i18n.t('options.title')}>
+    <nav class="nav" aria-label={t('options.title')}>
       {#each sections as section}
         <button
           type="button"
@@ -200,30 +210,30 @@ onMount(() => {
 
   <main class="main">
     {#if !ready}
-      <p class="muted">{i18n.t('common.loading')}</p>
+      <p class="muted">{t('common.loading')}</p>
     {:else if activeSection === 'general'}
       <section class="section">
         <header class="section-header">
           <div>
-            <h1>{i18n.t('options.general')}</h1>
-            <p class="muted">{i18n.t('options.languagePreferences')}</p>
+            <h1>{t('options.general')}</h1>
+            <p class="muted">{t('options.languagePreferences')}</p>
           </div>
         </header>
         <div class="card stack">
           <Select
-            label={i18n.t('options.sourceLanguage')}
+            label={t('options.sourceLanguage')}
             options={sourceLanguageOptions}
             value={settings.sourceLanguage}
             onchange={(value) => patch({ sourceLanguage: value })}
           />
           <Select
-            label={i18n.t('options.targetLanguage')}
+            label={t('options.targetLanguage')}
             options={targetLanguageOptions}
             value={settings.targetLanguage}
             onchange={(value) => patch({ targetLanguage: value })}
           />
           <Select
-            label={i18n.t('options.engine')}
+            label={t('options.engine')}
             options={engineOptions}
             value={settings.engine}
             onchange={(value) => patch({ engine: value as EngineId })}
@@ -235,50 +245,56 @@ onMount(() => {
       <section class="section">
         <header class="section-header">
           <div>
-            <h1>{i18n.t('options.appearance')}</h1>
-            <p class="muted">{i18n.t('options.themeDescription')}</p>
+            <h1>{t('options.appearance')}</h1>
+            <p class="muted">{t('options.themeDescription')}</p>
           </div>
         </header>
         <div class="card stack">
-          <Select
-            label={i18n.t('options.theme')}
-            options={themeOptions}
-            value={settings.theme}
-            onchange={(value) => patch({ theme: value as Settings['theme'] })}
-          />
+        <Select
+        label={t('options.theme')}
+        options={themeOptions}
+        value={settings.theme}
+        onchange={(value) => patch({ theme: value as Settings['theme'] })}
+        />
+        <Select
+        label={t('options.uiLanguage')}
+        options={uiLanguageOptions}
+        value={settings.uiLanguage}
+        onchange={(value) => patch({ uiLanguage: value as UiLanguage })}
+        />
         </div>
-      </section>
+        </section>
 
     {:else if activeSection === 'translation'}
       <section class="section">
         <header class="section-header">
           <div>
-            <h1>{i18n.t('options.translation')}</h1>
-            <p class="muted">{i18n.t('options.translationDescription')}</p>
+            <h1>{t('options.translation')}</h1>
+            <p class="muted">{t('options.translationDescription')}</p>
           </div>
         </header>
         <div class="card stack">
           <Switch
             checked={settings.selectionTranslation}
-            label={i18n.t('options.selectionTranslation')}
-            description={i18n.t('options.selectionTranslationDescription')}
+            label={t('options.selectionTranslation')}
+            description={t('options.selectionTranslationDescription')}
             onchange={(checked) => patch({ selectionTranslation: checked })}
           />
           <div class="divider"></div>
           <Switch
             checked={settings.autoTranslate}
-            label={i18n.t('options.autoTranslate')}
-            description={i18n.t('options.autoTranslateDescription')}
+            label={t('options.autoTranslate')}
+            description={t('options.autoTranslateDescription')}
             onchange={(checked) => patch({ autoTranslate: checked })}
           />
           <div class="divider"></div>
           <div class="row">
             <div class="row-text">
-              <span class="row-label">{i18n.t('options.clearCache')}</span>
-              <span class="muted">{i18n.t('options.clearCacheDescription')}</span>
+              <span class="row-label">{t('options.clearCache')}</span>
+              <span class="muted">{t('options.clearCacheDescription')}</span>
             </div>
             <Button variant="secondary" disabled={clearingCache} onclick={clearCache}>
-              {clearingCache ? i18n.t('common.loading') : i18n.t('options.clearCacheAction')}
+              {clearingCache ? t('common.loading') : t('options.clearCacheAction')}
             </Button>
           </div>
         </div>
@@ -288,8 +304,8 @@ onMount(() => {
       <section class="section">
         <header class="section-header">
           <div>
-            <h1>{i18n.t('options.sites')}</h1>
-            <p class="muted">{i18n.t('options.sitesDescription')}</p>
+            <h1>{t('options.sites')}</h1>
+            <p class="muted">{t('options.sitesDescription')}</p>
           </div>
         </header>
 
@@ -301,22 +317,22 @@ onMount(() => {
               void addSiteRule();
             }}
           >
-            <Field label={i18n.t('options.sitePattern')}>
+            <Field label={t('options.sitePattern')}>
               <input
                 class="text-input"
                 type="text"
-                placeholder={i18n.t('options.sitePatternPlaceholder')}
+                placeholder={t('options.sitePatternPlaceholder')}
                 bind:value={sitePattern}
               />
             </Field>
-            <Field label={i18n.t('options.ruleBehavior')}>
+            <Field label={t('options.ruleBehavior')}>
               <select class="text-input" bind:value={siteMode}>
-                <option value="always">{i18n.t('options.alwaysTranslate')}</option>
-                <option value="never">{i18n.t('options.neverTranslate')}</option>
+                <option value="always">{t('options.alwaysTranslate')}</option>
+                <option value="never">{t('options.neverTranslate')}</option>
               </select>
             </Field>
             <div class="add-rule-action">
-              <Button type="submit" variant="primary">{i18n.t('options.addSiteRule')}</Button>
+              <Button type="submit" variant="primary">{t('options.addSiteRule')}</Button>
             </div>
           </form>
           {#if siteError}
@@ -326,7 +342,7 @@ onMount(() => {
 
         <div class="card">
           {#if settings.siteRules.length === 0}
-            <p class="muted">{i18n.t('options.noSiteRules')}</p>
+            <p class="muted">{t('options.noSiteRules')}</p>
           {:else}
             <ul class="rule-list">
               {#each settings.siteRules as rule (rule.pattern + ':' + rule.mode)}
@@ -335,8 +351,8 @@ onMount(() => {
                     <span class="rule-pattern">{rule.pattern}</span>
                     <span class="rule-mode">
                       {rule.mode === 'always'
-                        ? i18n.t('options.alwaysTranslate')
-                        : i18n.t('options.neverTranslate')}
+                        ? t('options.alwaysTranslate')
+                        : t('options.neverTranslate')}
                     </span>
                   </div>
                   <div class="rule-actions">
@@ -347,7 +363,7 @@ onMount(() => {
                           size="sm"
                           onclick={() => revokePermission(rule.pattern)}
                         >
-                          {i18n.t('options.revokePermission')}
+                          {t('options.revokePermission')}
                         </Button>
                       {:else}
                         <Button
@@ -355,12 +371,12 @@ onMount(() => {
                           size="sm"
                           onclick={() => requestPermission(rule.pattern)}
                         >
-                          {i18n.t('options.grantPermission')}
+                          {t('options.grantPermission')}
                         </Button>
                       {/if}
                     {/if}
                     <Button variant="ghost" size="sm" onclick={() => removeSiteRule(rule)}>
-                      {i18n.t('options.removeSiteRule')}
+                      {t('options.removeSiteRule')}
                     </Button>
                   </div>
                 </li>
@@ -374,17 +390,17 @@ onMount(() => {
       <section class="section">
         <header class="section-header">
           <div>
-            <h1>{i18n.t('options.shortcuts')}</h1>
-            <p class="muted">{i18n.t('options.shortcutsDescription')}</p>
+            <h1>{t('options.shortcuts')}</h1>
+            <p class="muted">{t('options.shortcutsDescription')}</p>
           </div>
           <Button variant="secondary" onclick={openShortcuts}>
-            {i18n.t('options.manageShortcuts')}
+            {t('options.manageShortcuts')}
           </Button>
         </header>
 
         <div class="card">
           {#if commands.length === 0}
-            <p class="muted">{i18n.t('options.noShortcuts')}</p>
+            <p class="muted">{t('options.noShortcuts')}</p>
           {:else}
             <ul class="shortcut-list">
               {#each commands as command (command.name)}
@@ -407,25 +423,25 @@ onMount(() => {
       <section class="section">
         <header class="section-header">
           <div>
-            <h1>{i18n.t('options.about')}</h1>
-            <p class="muted">{i18n.t('options.aboutDescription')}</p>
+            <h1>{t('options.about')}</h1>
+            <p class="muted">{t('options.aboutDescription')}</p>
           </div>
         </header>
         <div class="card stack">
           <div class="row">
-            <span class="row-label">{i18n.t('options.version')}</span>
+            <span class="row-label">{t('options.version')}</span>
             <span class="muted mono">{manifest.version}</span>
           </div>
           <div class="divider"></div>
           <div class="row">
-            <span class="row-label">{i18n.t('options.homepage')}</span>
+            <span class="row-label">{t('options.homepage')}</span>
             <a class="link" href="https://github.com/lingolens/lingolens" target="_blank" rel="noreferrer">
               GitHub
             </a>
           </div>
           <div class="divider"></div>
           <div class="row">
-            <span class="row-label">{i18n.t('options.privacy')}</span>
+            <span class="row-label">{t('options.privacy')}</span>
             <a
               class="link"
               href="https://github.com/lingolens/lingolens/blob/main/PRIVACY.md"
@@ -437,7 +453,7 @@ onMount(() => {
           </div>
           <div class="divider"></div>
           <div class="row">
-            <span class="row-label">{i18n.t('options.reportIssue')}</span>
+            <span class="row-label">{t('options.reportIssue')}</span>
             <a
               class="link"
               href="https://github.com/lingolens/lingolens/issues/new/choose"
@@ -449,7 +465,7 @@ onMount(() => {
           </div>
           <div class="divider"></div>
           <div class="row">
-            <span class="row-label">{i18n.t('options.improveTranslation')}</span>
+            <span class="row-label">{t('options.improveTranslation')}</span>
             <a
               class="link"
               href="https://github.com/lingolens/lingolens/blob/main/CONTRIBUTING.md#improve-translations"

@@ -1,17 +1,14 @@
 extName: LingoLens – Traduit les pages web intelligemment
 extDescription: "Traduit les pages web et le texte sélectionné avec une extension de navigateur propre, rapide et IA-ready."
 appName: LingoLens
-tagline: Traduit les pages web intelligemment
 
 popup:
-  currentPage: Page actuelle
   readyTitle: Prêt à traduire
   readyBody: Traduire cette page en $targetLanguage.
   translate: Traduire cette page
   restore: "Afficher l'original"
   translating: En cours de traduction…
   translated: Traduit en $targetLanguage
-  idle: "La page n'est pas traduite"
   error: La traduction a échoué
   progress: "$1% traduit"
   restricted: "LingoLens ne peut pas s'exécuter sur cette page"
@@ -33,10 +30,6 @@ options:
   themeDark: Sombre
   uiLanguage: "Langue de l'interface"
   uiLanguageBrowser: Par défaut du navigateur
-  designPreview: Aperçu de conception
-  designPreviewBody: "Composants d'exemple affichés avec uniquement des tokens de thème sémantiques."
-  comingSoon: Cette section sera implémentée dans la prochaine étape.
-  generalDescription: Langues par défaut et moteur de traduction.
   sourceLanguage: Langue source
   targetLanguage: Langue cible
   engine: Moteur
@@ -54,23 +47,17 @@ options:
   addSiteRule: Add site rule
   sitePattern: Site pattern
   sitePatternPlaceholder: "example.com or *.example.com"
-  siteBehavior: Behavior
   alwaysTranslate: Always translate
   neverTranslate: Never translate
   removeSiteRule: Remove
   noSiteRules: No site rules yet.
   grantPermission: Accorder la permission
   revokePermission: Révoquer la permission
-  permissionGranted: Permission accordée
-  permissionNeeded: Permission nécessaire
-  permissionNotNeeded: Permission non nécessaire
   invalidPattern: "Entrez un modèle de nom d'hôte valide comme example.com ou *.example.com"
   languagePreferences: Préférences linguistiques
   manageShortcuts: Gérer les raccourcis
   themeDescription: "Choisissez l'apparence de LingoLens."
   shortcutsDescription: Les raccourcis clavier sont gérés par votre navigateur.
-  openShortcutSettings: Ouvrir les paramètres de raccourcis
-  shortcutNotConfigurable: Ce navigateur ne permet pas la configuration de raccourcis.
   noShortcuts: Aucun raccourci disponible.
   ruleBehavior: Comportement
   clearCache: Effacer le cache de traduction
@@ -81,13 +68,7 @@ options:
   homepage: "Page d'accueil"
   privacy: Confidentialité
   reportIssue: Signaler un problème
-  buttons: Boutons
-  primary: Principal
-  secondary: Secondaire
-  ghost: Fantôme
-  danger: Danger
-  switchExample: "Exemple d'interrupteur"
-  switchDescription: Les interrupteurs utilisent le même jeu de tokens de thème.
+  improveTranslation: Améliorer la traduction
 
 common:
   loading: Chargement…
@@ -106,3 +87,12 @@ selection:
 
 contextMenu:
   translateSelection: Traduire la sélection avec LingoLens
+errors:
+  generic: Une erreur est survenue. Réessayez.
+  network: Impossible de joindre le service de traduction. Vérifiez votre connexion.
+  rateLimited: Trop de requêtes. Patientez un instant et réessayez.
+  unsupportedLanguage: Cette paire de langues n'est pas prise en charge.
+  engineUnavailable: Ce moteur de traduction est indisponible pour le moment.
+  invalidResponse: Le service de traduction a renvoyé une réponse inutilisable.
+  aborted: La traduction a été annulée.
+  notInjected: LingoLens n'a pas pu démarrer sur cette page. Rechargez-la et réessayez.

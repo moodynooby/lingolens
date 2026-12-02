@@ -1,19 +1,16 @@
 extName: LingoLens – Smart Translate Web Pages
 extDescription: Translate web pages and selected text with a clean, fast, AI-ready browser extension.
 appName: LingoLens
-tagline: Smart translate web pages
 
 popup:
-  currentPage: Current page
   readyTitle: Ready to translate
-  readyBody: Translate the text on this page without leaving it.
+  readyBody: Translate the text on this page into $targetLanguage without leaving it.
   translate: Translate
   restore: Restore
   translating: Translating…
-  translated: Page translated
-  idle: Ready to translate
+  translated: Page translated to $targetLanguage
   error: Translation failed
-  progress: Translated
+  progress: "$1% translated"
   restricted: This page cannot be translated. Open a normal website and try again.
   retry: Try again
   reloadPage: Reload the page, then try again.
@@ -33,10 +30,6 @@ options:
   themeDark: Dark
   uiLanguage: Interface language
   uiLanguageBrowser: Browser default
-  designPreview: Design preview
-  designPreviewBody: Shared components consume semantic theme tokens only.
-  comingSoon: This section will be implemented in the next milestone.
-  generalDescription: Default languages and translation engine.
   sourceLanguage: Source language
   targetLanguage: Target language
   engine: Engine
@@ -54,23 +47,17 @@ options:
   addSiteRule: Add site rule
   sitePattern: Site pattern
   sitePatternPlaceholder: example.com or *.example.com
-  siteBehavior: Behavior
   alwaysTranslate: Always translate
   neverTranslate: Never translate
   removeSiteRule: Remove
   noSiteRules: No site rules yet.
   grantPermission: Grant permission
   revokePermission: Revoke permission
-  permissionGranted: Permission granted
-  permissionNeeded: Permission needed
-  permissionNotNeeded: No permission needed
   invalidPattern: Enter a valid hostname pattern like example.com or *.example.com.
   languagePreferences: Language preferences
   manageShortcuts: Manage shortcuts
   themeDescription: Choose how LingoLens looks.
   shortcutsDescription: Keyboard shortcuts for LingoLens actions.
-  openShortcutSettings: Open browser shortcut settings
-  shortcutNotConfigurable: Your browser does not allow extensions to open shortcut settings here.
   noShortcuts: No shortcuts available.
   ruleBehavior: Behavior
   clearCache: Clear translation cache
@@ -82,13 +69,6 @@ options:
   privacy: Privacy
   reportIssue: Report issue
   improveTranslation: Improve translation
-  buttons: Buttons
-  primary: Primary
-  secondary: Secondary
-  ghost: Ghost
-  danger: Danger
-  switchExample: Example switch
-  switchDescription: Toggles are themed from the same token set.
 
 common:
   loading: Loading…
@@ -107,3 +87,13 @@ selection:
 
 contextMenu:
   translateSelection: Translate selection with LingoLens
+
+errors:
+  generic: Something went wrong. Try again.
+  network: Could not reach the translation service. Check your connection.
+  rateLimited: Too many requests. Wait a moment and try again.
+  unsupportedLanguage: This language pair is not supported.
+  engineUnavailable: This translation engine is not available right now.
+  invalidResponse: The translation service returned an unusable response.
+  aborted: Translation was cancelled.
+  notInjected: LingoLens could not start on this page. Reload it and try again.

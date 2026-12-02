@@ -1,17 +1,14 @@
 extName: LingoLens – Переводит веб-страницы интеллектуально
 extDescription: "Переводит веб-страницы и выделенный текст с чистым, быстрым, IA-ready браузером."
 appName: LingoLens
-tagline: Переводит веб-страницы интеллектуально
 
 popup:
-  currentPage: Текущая страница
   readyTitle: Готов к переводу
   readyBody: Перевести страницу на $targetLanguage.
   translate: Перевести страницу
   restore: Показать оригинал
   translating: Перевод…
   translated: Переведено на $targetLanguage
-  idle: Страница не переведена
   error: Перевод не удался
   progress: "$1% переведено"
   restricted: LingoLens не может работать на этой странице
@@ -33,10 +30,6 @@ options:
   themeDark: Темная
   uiLanguage: Язык интерфейса
   uiLanguageBrowser: Язык браузера по умолчанию
-  designPreview: Дизайн-превью
-  designPreviewBody: Компоненты примера отображаются только с семантическими токенами темы.
-  comingSoon: Эта секция будет реализована в следующем этапе.
-  generalDescription: Языки по умолчанию и движок перевода.
   sourceLanguage: Язык источника
   targetLanguage: Язык назначения
   engine: Движок
@@ -54,23 +47,17 @@ options:
   addSiteRule: Add site rule
   sitePattern: Site pattern
   sitePatternPlaceholder: "example.com or *.example.com"
-  siteBehavior: Behavior
   alwaysTranslate: Always translate
   neverTranslate: Never translate
   removeSiteRule: Remove
   noSiteRules: No site rules yet.
   grantPermission: Наделить правами
   revokePermission: Отнять права
-  permissionGranted: Права предоставлены
-  permissionNeeded: Необходимые права
-  permissionNotNeeded: Необходимых прав нет
   invalidPattern: "Введите допустимый шаблон хоста, например example.com или *.example.com"
   languagePreferences: Языковые предпочтения
   manageShortcuts: Управлять ярлыками
   themeDescription: "Выберите, как выглядит LingoLens."
   shortcutsDescription: Горячие клавиши управляются браузером.
-  openShortcutSettings: Открыть настройки ярлыков
-  shortcutNotConfigurable: Этот браузер не позволяет настроить ярлыки.
   noShortcuts: Нет доступных ярлыков.
   ruleBehavior: Поведение правил
   clearCache: Очистить кэш перевода
@@ -81,13 +68,7 @@ options:
   homepage: Главная страница
   privacy: Конфиденциальность
   reportIssue: Сообщить о проблеме
-  buttons: Кнопки
-  primary: Основной
-  secondary: Второстепенный
-  ghost: Призрачный
-  danger: Опасный
-  switchExample: Пример переключателя
-  switchDescription: Переключатели оформлены из одного набора токенов.
+  improveTranslation: Улучшить перевод
 
 common:
   loading: Загрузка…
@@ -106,3 +87,12 @@ selection:
 
 contextMenu:
   translateSelection: Перевести выделение с LingoLens
+errors:
+  generic: Что-то пошло не так. Попробуйте ещё раз.
+  network: Не удалось связаться с сервисом перевода. Проверьте подключение.
+  rateLimited: Слишком много запросов. Подождите немного и попробуйте снова.
+  unsupportedLanguage: Эта языковая пара не поддерживается.
+  engineUnavailable: Этот движок перевода сейчас недоступен.
+  invalidResponse: Сервис перевода вернул непригодный ответ.
+  aborted: Перевод отменён.
+  notInjected: LingoLens не удалось запустить на этой странице. Перезагрузите её и попробуйте снова.

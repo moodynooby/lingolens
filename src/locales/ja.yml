@@ -1,17 +1,14 @@
 extName: LingoLens – ウェブページをスマートに翻訳
 extDescription: クリーンで高速、AI対応のブラウザ拡張機能でウェブページと選択テキストを翻訳。
 appName: LingoLens
-tagline: ウェブページをスマートに翻訳
 
 popup:
-  currentPage: 現在のページ
   readyTitle: 翻訳の準備完了
   readyBody: $targetLanguage に翻訳します。
   translate: ページを翻訳
   restore: 元に戻す
   translating: 翻訳中…
   translated: $targetLanguage に翻訳済み
-  idle: ページは翻訳されていません
   error: 翻訳に失敗
   progress: "$1% 翻訳完了"
   restricted: LingoLens はこのページでは動作できません
@@ -33,10 +30,6 @@ options:
   themeDark: 暗い
   uiLanguage: インターフェース言語
   uiLanguageBrowser: ブラウザの既定
-  designPreview: デザインプレビュー
-  designPreviewBody: 現在の設定でレンダリングされたサンプルコンポーネント。
-  comingSoon: 次のマイルストーンで実装されます。
-  generalDescription: 既定の言語と翻訳エンジン。
   sourceLanguage: ソース言語
   targetLanguage: ターゲット言語
   engine: エンジン
@@ -54,23 +47,17 @@ options:
   addSiteRule: Add site rule
   sitePattern: Site pattern
   sitePatternPlaceholder: "example.com or *.example.com"
-  siteBehavior: Behavior
   alwaysTranslate: Always translate
   neverTranslate: Never translate
   removeSiteRule: Remove
   noSiteRules: No site rules yet.
   grantPermission: 許可付与
   revokePermission: 権限取り消し
-  permissionGranted: 権限付与済み
-  permissionNeeded: 必要な権限
-  permissionNotNeeded: 権限は必要ありません
   invalidPattern: "有効なホスト名を入力してください example.com または *.example.com"
   languagePreferences: 言語の設定
   manageShortcuts: ショートカットの管理
   themeDescription: LingoLens の外観を選択します。
   shortcutsDescription: ショートカットはブラウザによって管理されます。
-  openShortcutSettings: ショートカット設定を開く
-  shortcutNotConfigurable: このブラウザではショートカットを設定できません。
   noShortcuts: 利用可能なショートカットはありません。
   ruleBehavior: 規則の動作
   clearCache: 翻訳キャッシュをクリア
@@ -81,13 +68,7 @@ options:
   homepage: ホームページ
   privacy: プライバシー
   reportIssue: 問題を報告
-  buttons: ボタン
-  primary: 主要
-  secondary: 準主要
-  ghost: ゴースト
-  danger: 危険
-  switchExample: 例のスイッチ
-  switchDescription: スイッチは同じトークン セットでテーマ設定されます。
+  improveTranslation: 翻訳を改善
 
 common:
   loading: 読み込み中…
@@ -106,3 +87,12 @@ selection:
 
 contextMenu:
   translateSelection: LingoLens で選択範囲を翻訳
+errors:
+  generic: 問題が発生しました。もう一度お試しください。
+  network: 翻訳サービスに接続できませんでした。接続を確認してください。
+  rateLimited: リクエストが多すぎます。しばらく待ってからもう一度お試しください。
+  unsupportedLanguage: この言語の組み合わせには対応していません。
+  engineUnavailable: この翻訳エンジンは現在利用できません。
+  invalidResponse: 翻訳サービスが使用できない応答を返しました。
+  aborted: 翻訳はキャンセルされました。
+  notInjected: このページで LingoLens を起動できませんでした。ページを再読み込みしてください。

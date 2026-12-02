@@ -1,17 +1,14 @@
 extName: LingoLens – ترجمة صفحات الويب بذكاء
 extDescription: ترجمة صفحات الويب والنص المحدد بامتداد متصفح نظيف وسريع وجاهز للذكاء الاصطناعي.
 appName: LingoLens
-tagline: ترجمة صفحات الويب بذكاء
 
 popup:
-  currentPage: الصفحة الحالية
   readyTitle: جاهز للترجمة
   readyBody: ترجمة هذه الصفحة إلى $targetLanguage.
   translate: ترجمة هذه الصفحة
   restore: إظهار الأصلية
   translating: جاري الترجمة…
   translated: مترجمة إلى $targetLanguage
-  idle: الصفحة غير مترجمة
   error: فشلت الترجمة
   progress: "$1% مترجم"
   restricted: لا يمكن لـ LingoLens العمل على هذه الصفحة
@@ -33,10 +30,6 @@ options:
   themeDark: داكن
   uiLanguage: لغة الواجهة
   uiLanguageBrowser: متصفح افتراضي
-  designPreview: معاينة التصميم
-  designPreviewBody: مكونات نموذجية مُعروضة باستخدام رموز السمة الدلالية فقط.
-  comingSoon: سيتم تنفيذ هذا القسم في المرحلة التالية.
-  generalDescription: اللغات الافتراضية ومحرك الترجمة.
   sourceLanguage: لغة المصدر
   targetLanguage: لغة الهدف
   engine: محرك
@@ -54,23 +47,17 @@ options:
   addSiteRule: Add site rule
   sitePattern: Site pattern
   sitePatternPlaceholder: "example.com or *.example.com"
-  siteBehavior: Behavior
   alwaysTranslate: Always translate
   neverTranslate: Never translate
   removeSiteRule: Remove
   noSiteRules: No site rules yet.
   grantPermission: منح إذن
   revokePermission: إلغاء الإذن
-  permissionGranted: الإذن مُمنَح
-  permissionNeeded: الصلاحية مطلوبة
-  permissionNotNeeded: لا صلاحية مطلوبة
   invalidPattern: "أدخل نمط اسم مضيف صالح مثل example.com أو *.example.com"
   languagePreferences: تفضيلات اللغة
   manageShortcuts: إدارة الاختصارات
   themeDescription: اختار شكل LingoLens.
   shortcutsDescription: تتم إدارة اختصارات لوحة المفاتيح بواسطة المتصفح.
-  openShortcutSettings: فتح إعدادات الاختصارات
-  shortcutNotConfigurable: لا يسمح بهذا المتصفح بتكوين الاختصارات.
   noShortcuts: لا توجد اختصارات متاحة.
   ruleBehavior: سلوك القواعد
   clearCache: مسح ذاكرة الترجمة
@@ -81,13 +68,7 @@ options:
   homepage: صفحة رئيسية
   privacy: خصوصية
   reportIssue: إبلاغ عن مشكلة
-  buttons: أزرار
-  primary: أساسي
-  secondary: ثانوي
-  ghost: " phantom"
-  danger: خطر
-  switchExample: مثال المفتاح
-  switchDescription: تستخدم المفاتيح نفس مجموعة رموز السمة.
+  improveTranslation: تحسين الترجمة
 
 common:
   loading: جاري التحميل…
@@ -106,3 +87,12 @@ selection:
 
 contextMenu:
   translateSelection: مع LingoLens ترجمة الاختيار
+errors:
+  generic: حدث خطأ ما. حاول مرة أخرى.
+  network: تعذّر الوصول إلى خدمة الترجمة. تحقّق من اتصالك.
+  rateLimited: طلبات كثيرة جدًا. انتظر قليلًا ثم حاول مرة أخرى.
+  unsupportedLanguage: هذا الزوج اللغوي غير مدعوم.
+  engineUnavailable: محرك الترجمة هذا غير متاح حاليًا.
+  invalidResponse: أعادت خدمة الترجمة استجابة غير قابلة للاستخدام.
+  aborted: تم إلغاء الترجمة.
+  notInjected: تعذّر تشغيل LingoLens على هذه الصفحة. أعد تحميلها ثم حاول مرة أخرى.

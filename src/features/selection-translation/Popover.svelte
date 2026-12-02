@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { Readable } from 'svelte/store';
 import Button from '@/ui/components/Button.svelte';
-import { i18n } from '@/ui/i18n.svelte';
+import { t } from '@/ui/i18n.svelte';
 import type { PopoverState } from './controller';
 
 let {
@@ -30,14 +30,14 @@ const preview = $derived(
     class="ll-popover"
     role="dialog"
     aria-live="polite"
-    aria-label={i18n.t('selection.title')}
+    aria-label={t('selection.title')}
     style:left="{$popover.left}px"
     style:top="{$popover.top}px"
     data-placement={$popover.placement}
   >
     <header class="header">
-      <span class="title">{i18n.t('selection.title')}</span>
-      <button type="button" class="close" aria-label={i18n.t('selection.close')} onclick={onClose}>
+      <span class="title">{t('selection.title')}</span>
+      <button type="button" class="close" aria-label={t('selection.close')} onclick={onClose}>
         ×
       </button>
     </header>
@@ -47,7 +47,7 @@ const preview = $derived(
     {/if}
 
     {#if $popover.loading}
-      <p class="status" aria-label={i18n.t('selection.loading')}>
+      <p class="status" aria-label={t('selection.loading')}>
         <span class="dot"></span>
         <span class="dot"></span>
         <span class="dot"></span>
@@ -55,7 +55,7 @@ const preview = $derived(
     {:else if $popover.error}
       <div class="error">
         <p class="error-message">{$popover.error}</p>
-        <Button variant="secondary" size="sm" onclick={onRetry}>{i18n.t('selection.retry')}</Button>
+        <Button variant="secondary" size="sm" onclick={onRetry}>{t('selection.retry')}</Button>
       </div>
     {:else}
       <p class="translation">{$popover.translation}</p>
@@ -64,7 +64,7 @@ const preview = $derived(
     {#if !$popover.loading && !$popover.error && $popover.translation}
       <footer class="footer">
         <Button variant="primary" size="sm" onclick={onCopy}>
-          {$popover.copied ? i18n.t('selection.copied') : i18n.t('selection.copy')}
+          {$popover.copied ? t('selection.copied') : t('selection.copy')}
         </Button>
       </footer>
     {/if}
