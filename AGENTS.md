@@ -61,7 +61,7 @@ Without a display (`DISPLAY`/`WAYLAND_DISPLAY` unset, as in an agent shell), the
 
 ## Gotchas (verified in this repo)
 
-**Worktrees.** `node_modules`, `.output`, and `.wxt` are ignored and not shared. Run `pnpm install` in every new worktree. Worktrees branch from commits, so commit first; uncommitted files are not in a new worktree.
+**Worktrees.** `node_modules`, `.output`, and `.wxt` are ignored and not shared. Run `pnpm install` in every new worktree. Worktrees branch from commits, so commit first; uncommitted files are not in a new worktree. For parallel work, use one worktree per agent and branch: two agents must never edit the same worktree or branch. Treat `main` as integration-only while parallel work is active. Give each worktree a distinct dev-server port when browsers run concurrently; `.dev` profiles are already per-worktree. Remove a worktree with `git worktree remove <path>` once its branch is merged (or patch-equivalent in `main`), then delete the branch.
 
 **Biome checks Markdown.** `pnpm lint` fails on Markdown tables that are not formatted. Run `pnpm format` on any `.md` you edit.
 
