@@ -28,7 +28,7 @@ pnpm dev # Chrome dev build
 pnpm dev:firefox # Firefox dev build
 ```
 
-`pnpm dev` resolves the browser binary itself and passes the flags Chrome 137+ needs to load an unpacked extension into a development profile under `.dev/`. With no graphical session it builds and watches without opening a browser. `pnpm verify` runs every gate the CI runs.
+`pnpm dev` and `pnpm dev:firefox` resolve a browser for their own target and use a development profile under `.dev/`. Chrome prefers Chromium or Chrome for Testing: branded builds 137+ refuse `--load-extension`, so with only those installed, or with no graphical session, the dev server builds and watches and prints the unpacked path to load manually. Firefox works with snap/Flatpak installs too, because web-ext installs the temporary add-on over remote debugging. `pnpm dev:doctor` prints both targets' resolved binaries and reasons. `pnpm verify` runs every gate the CI runs.
 
 Contributors and coding agents: read [`AGENTS.md`](AGENTS.md) for commands, architecture rules, and known gotchas.
 

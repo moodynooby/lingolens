@@ -1,16 +1,25 @@
+import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig } from 'wxt';
-import { detectBrowsers, hasDisplay, webExtConfig } from './scripts/dev/browser.ts';
+import { detectBrowsers, hasDisplay, targetBrowser, webExtConfig } from './scripts/dev/browser.ts';
 import { localesPlugin } from './scripts/vite-plugin-locales.mjs';
 
-// Resolve the browser and the load-unpacked switches once, at config time, so
-// `pnpm dev` works on a fresh machine without hand-editing paths. Chrome 137+
-// needs the extra flag or it starts with no extension installed. Without a
-// display the browser is not started at all, which keeps `pnpm dev` usable
-// from an agent shell or CI.
+// Resolve the browser once, at config time, so `pnpm dev` picks a binary that
+// can load the unpacked extension without hand-editing paths. Branded Chrome
+// 137+ refuses `--load-extension`, so only Chromium or Chrome for Testing
+// launch; with only branded Chrome, the dev server builds and watches and
+// prints the path to load manually. Without a display nothing is launched,
+// which keeps `pnpm dev` usable from an agent shell or CI.
+const target = targetBrowser(process.argv.slice(2));
 const detected = detectBrowsers();
-const devBrowser = webExtConfig(detected, { display: hasDisplay() });
+const devBrowser = webExtConfig(detected, { display: hasDisplay(), target });
 const profileRoot = resolve('.dev');
+
+// WXT creates the Chromium profile but not the Firefox one, and web-ext rejects
+// a profile path that does not exist yet.
+if (devBrowser.firefoxProfile) {
+  mkdirSync(resolve(profileRoot, 'firefox-profile'), { recursive: true });
+}
 
 export default defineConfig({
   srcDir: 'src',
