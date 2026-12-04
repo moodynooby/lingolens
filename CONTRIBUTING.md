@@ -12,7 +12,7 @@ LingoLens uses translation engines (Google, Bing, Yandex) to translate web pages
 
 1. Note the website URL, the language you translated from and to, and which engine you were using (you can see this in **Settings → General**).
 2. Copy the original text and the incorrect translation, if possible.
-3. Open a [GitHub issue](https://github.com/lingolens/lingolens/issues/new/choose) and describe what went wrong.
+3. Open a [GitHub issue](https://github.com/moodynooby/lingolens/issues/new/choose) and describe what went wrong.
 
 This helps us understand which engines work well and where LingoLens can improve.
 
@@ -20,7 +20,7 @@ This helps us understand which engines work well and where LingoLens can improve
 
 The words you see in LingoLens (buttons, labels, messages) live in [`src/locales/en.yml`](src/locales/en.yml). If you spot a typo, unclear wording, or a better way to phrase something:
 
-- **Easy way:** Open a [GitHub issue](https://github.com/lingolens/lingolens/issues/new/choose) and tell us which text should change and what it should say.
+- **Easy way:** Open a [GitHub issue](https://github.com/moodynooby/lingolens/issues/new/choose) and tell us which text should change and what it should say.
 - **Direct way:** If you're comfortable editing a file on GitHub, you can suggest changes to `src/locales/en.yml` and open a pull request.
 
 ## Other ways to help
