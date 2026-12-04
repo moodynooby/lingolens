@@ -244,12 +244,13 @@ function pick(
   const raw = version(found);
   const verdict = label === 'chrome' ? classifyChrome(found, raw) : classifyFirefox(found, raw);
   if (!verdict.canLoadUnpacked && verdict.reason) {
-    notes.push({
-      level: 'warn',
-      message:
-        `${label} resolves to ${found}, but ${verdict.reason}. Install Chromium or Chrome for Testing ` +
-        `(${BROWSER_INSTALL_HINT}) or point ${label.toUpperCase()}_PATH at one.`,
-    });
+    const message =
+      label === 'chrome'
+        ? `${label} resolves to ${found}, but ${verdict.reason}. Install Chromium or Chrome for Testing ` +
+          `(${BROWSER_INSTALL_HINT}) or point CHROME_PATH at one.`
+        : `${label} resolves to ${found}, but ${verdict.reason}. Point FIREFOX_PATH at a Firefox ` +
+          'whose version can be read.';
+    notes.push({ level: 'warn', message });
   }
 
   return {

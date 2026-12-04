@@ -16,8 +16,11 @@ const devBrowser = webExtConfig(detected, { display: hasDisplay(), target });
 const profileRoot = resolve('.dev');
 
 // WXT creates the Chromium profile but not the Firefox one, and web-ext rejects
-// a profile path that does not exist yet.
-if (devBrowser.firefoxProfile) {
+// a profile path that does not exist yet. Only do this for dev commands: builds
+// must not create a dev-only directory as a side effect.
+const buildCommands = new Set(['build', 'zip', 'prepare', 'clean', 'submit', 'init', 'preload']);
+const isBuild = process.argv.slice(2).some((arg) => buildCommands.has(arg));
+if (!isBuild && devBrowser.firefoxProfile) {
   mkdirSync(resolve(profileRoot, 'firefox-profile'), { recursive: true });
 }
 
