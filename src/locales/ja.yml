@@ -1,21 +1,28 @@
 extName: LingoLens – ウェブページをスマートに翻訳
 extDescription: クリーンで高速、AI対応のブラウザ拡張機能でウェブページと選択テキストを翻訳。
 appName: LingoLens
-
 popup:
-  readyTitle: 翻訳の準備完了
-  readyBody: $targetLanguage に翻訳します。
-  translate: ページを翻訳
-  restore: 元に戻す
-  translating: 翻訳中…
-  translated: $targetLanguage に翻訳済み
-  error: 翻訳に失敗
-  progress: "$1% 翻訳完了"
-  restricted: LingoLens はこのページでは動作できません
-  retry: やり直す
-  reloadPage: ページを再読み込み
+  error: 翻訳に失敗しました
+  retry: 再試行
+  reloadPage: このページを再読み込み
+  swapLanguages: 言語を入れ替え
+  autoSite: このサイトを自動翻訳
+  permissionNeeded: このサイトを自動翻訳するにはアクセスを許可してください
   settings: 設定
-
+  restricted: このページでは翻訳できません。
+  translated: $targetLanguage に翻訳しました
+  translating: 翻訳中…
+  translate: 翻訳
+  readyTitle: 翻訳の準備完了
+  autoSiteBlocked: このサイトは翻訳しないに設定されています
+  restore: 原文を表示
+  browserExtension: Browser extension
+  showOriginal: Show original
+  retranslate: Retranslate
+  neverTranslateSiteActive: Never translate this site (active)
+  neverTranslateSite: Never translate this site
+  alwaysTranslateSiteActive: Always translate this site (active)
+  alwaysTranslateSite: Always translate this site
 options:
   title: 設定
   general: 一般
@@ -53,7 +60,7 @@ options:
   noSiteRules: サイトルールはまだありません。
   grantPermission: 許可付与
   revokePermission: 権限取り消し
-  invalidPattern: "有効なホスト名を入力してください example.com または *.example.com"
+  invalidPattern: 有効なホスト名を入力してください example.com または *.example.com
   languagePreferences: 言語の設定
   manageShortcuts: ショートカットの管理
   shortcutsUnavailable: このブラウザでは拡張機能がショートカット設定を開けません。ショートカットは下に表示されています。
@@ -70,10 +77,19 @@ options:
   privacy: プライバシー
   reportIssue: 問題を報告
   improveTranslation: 翻訳を改善
-
+  generalDescription: Configure your default translation preferences.
+  defaultEngine: Default engine
+  mode: Default mode
+  add: Add
+  modeAlways: Always translate
+  modeNever: Never translate
+  remove: Remove
+  configureShortcuts: Configure shortcuts
+  shortcutsNote: Shortcut names come from your browser.
+  description: Description
+  notSet: Not set
 common:
   loading: 読み込み中…
-
 selection:
   title: 翻訳
   loading: 翻訳中…
@@ -85,7 +101,6 @@ selection:
   tooLong: 選択範囲が長すぎます。少ないテキストを選択してください。
   empty: まずテキストを選択してください。
   copyError: 翻訳のコピーに失敗
-
 contextMenu:
   translateSelection: LingoLens で選択範囲を翻訳
 errors:
@@ -97,3 +112,11 @@ errors:
   invalidResponse: 翻訳サービスが使用できない応答を返しました。
   aborted: 翻訳はキャンセルされました。
   notInjected: このページで LingoLens を起動できませんでした。ページを再読み込みしてください。
+engine:
+  google: Google 翻訳
+  bing: Bing 翻訳
+  yandex: Yandex 翻訳
+languages:
+  auto: Auto
+theme:
+  label: Theme

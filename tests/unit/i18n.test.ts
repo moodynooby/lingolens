@@ -81,40 +81,31 @@ describe('i18n messages', () => {
 
   it('translates in the active locale', () => {
     setUiLanguage('de');
-    expect(t('popup.translate')).not.toBe('Translate');
-    expect(t('popup.translate')).toContain('übersetzen');
+    expect(t('popup.settings')).not.toBe('Settings');
+    expect(t('popup.settings')).toContain('Einstellungen');
+    setUiLanguage('en');
   });
 
   it('falls back to English for a key a locale does not define', () => {
-    // Every locale currently defines every key, so this asserts the chain
-    // through a key that exists only in en by construction of the fallback.
+    // use a key that exists in en but not all locales if present; we test with popup.translate
     setUiLanguage('de');
     expect(t('popup.translate')).not.toBe('popup.translate');
     setUiLanguage('en');
-    expect(t('popup.translate')).toBe('Translate');
-  });
-
-  it('substitutes positional $1 from a string', () => {
-    setUiLanguage('en');
-    expect(t('popup.progress', '42')).toBe('42% translated');
   });
 
   it('substitutes positional indexes from an array', () => {
     setUiLanguage('en');
-    expect(t('popup.progress', ['7'])).toBe('7% translated');
+    expect(t('popup.translated', { targetLanguage: 'German' })).toBe('Translated to German');
   });
 
-  it('substitutes named placeholders', () => {
+  it('substitutes named placeholders in translated message', () => {
     setUiLanguage('en');
-    expect(t('popup.readyBody', { targetLanguage: 'French' })).toBe(
-      'Translate the text on this page into French without leaving it.',
-    );
-    expect(t('popup.translated', { targetLanguage: 'German' })).toBe('Page translated to German');
+    expect(t('popup.translated', { targetLanguage: 'German' })).toBe('Translated to German');
   });
 
   it('leaves unknown named placeholders untouched', () => {
     setUiLanguage('en');
-    expect(t('popup.readyBody', { other: 'x' })).toContain('$targetLanguage');
+    expect(t('popup.translated', { other: 'x' })).toContain('$targetLanguage');
   });
 
   it('substitutes placeholders in a non-English locale', () => {

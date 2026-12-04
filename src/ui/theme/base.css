@@ -11,15 +11,20 @@
   font-size: 16px;
   line-height: var(--ll-leading-normal);
   color: var(--ll-text);
-  background: var(--ll-bg);
+  background: var(--ll-bg-canvas, var(--ll-bg));
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
 body {
   margin: 0;
-  min-width: 320px;
-  background: var(--ll-bg);
+  color: var(--ll-text);
+  background: transparent;
+}
+
+::selection {
+  background: var(--ll-accent-muted);
   color: var(--ll-text);
 }
 
@@ -35,32 +40,33 @@ button {
   cursor: pointer;
 }
 
-button:disabled {
-  cursor: not-allowed;
-}
-
-a {
+:where(a) {
   color: var(--ll-accent);
+  text-decoration-color: color-mix(in oklch, var(--ll-accent) 40%, transparent);
   text-underline-offset: 2px;
 }
 
-:focus-visible {
-  outline: 2px solid var(--ll-focus-ring);
-  outline-offset: 2px;
+:where(a:hover) {
+  color: var(--ll-accent-hover);
 }
 
-::selection {
-  background: var(--ll-accent);
-  color: var(--ll-accent-contrast);
+:focus-visible {
+  outline: 2px solid var(--ll-accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--ll-focus-ring);
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
   }
 }

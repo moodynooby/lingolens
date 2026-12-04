@@ -1,21 +1,28 @@
 extName: LingoLens – Traduz páginas web inteligentemente
-extDescription: "Traduz páginas web e texto selecionado com uma extensão de navegador limpa, rápida e preparada para IA."
+extDescription: Traduz páginas web e texto selecionado com uma extensão de navegador limpa, rápida e preparada para IA.
 appName: LingoLens
-
 popup:
-  readyTitle: Pronto para traduzir
-  readyBody: Traduzir esta página para $targetLanguage.
-  translate: Traduzir esta página
-  restore: Mostrar original
-  translating: Traduzindo…
-  translated: Traduzido para $targetLanguage
-  error: Falha ao traduzir
-  progress: "$1% traduzido"
-  restricted: LingoLens não pode executar esta página
+  error: Falha na tradução
   retry: Tentar novamente
-  reloadPage: Recarregar página
+  reloadPage: Recarregar esta página
+  swapLanguages: Trocar idiomas
+  autoSite: Traduzir este site automaticamente
+  permissionNeeded: Permitir acesso a este site para traduzi-lo automaticamente
   settings: Configurações
-
+  restricted: A tradução não está disponível nesta página.
+  translated: Traduzido para $targetLanguage
+  translating: Traduzindo…
+  translate: Traduzir
+  readyTitle: Pronto para traduzir
+  autoSiteBlocked: Este site está definido para nunca traduzir
+  restore: Mostrar original
+  browserExtension: Browser extension
+  showOriginal: Show original
+  retranslate: Retranslate
+  neverTranslateSiteActive: Never translate this site (active)
+  neverTranslateSite: Never translate this site
+  alwaysTranslateSiteActive: Always translate this site (active)
+  alwaysTranslateSite: Always translate this site
 options:
   title: Configurações
   general: Geral
@@ -53,7 +60,7 @@ options:
   noSiteRules: Ainda não há regras de site.
   grantPermission: Conceder permissão
   revokePermission: Revogar permissão
-  invalidPattern: "Digite um padrão de host válido como example.com ou *.example.com"
+  invalidPattern: Digite um padrão de host válido como example.com ou *.example.com
   languagePreferences: Preferências de idioma
   manageShortcuts: Gerenciar atalhos
   shortcutsUnavailable: Este navegador não permite que extensões abram as configurações de atalhos. Os atalhos estão listados abaixo.
@@ -70,10 +77,19 @@ options:
   privacy: Privacidade
   reportIssue: Reportar problema
   improveTranslation: Melhorar a tradução
-
+  generalDescription: Configure your default translation preferences.
+  defaultEngine: Default engine
+  mode: Default mode
+  add: Add
+  modeAlways: Always translate
+  modeNever: Never translate
+  remove: Remove
+  configureShortcuts: Configure shortcuts
+  shortcutsNote: Shortcut names come from your browser.
+  description: Description
+  notSet: Not set
 common:
   loading: Carregando…
-
 selection:
   title: Tradução
   loading: Traduzindo…
@@ -85,7 +101,6 @@ selection:
   tooLong: A seleção é muito longa. Selecione menos texto.
   empty: Selecione algum texto primeiro.
   copyError: Não foi possível copiar a tradução.
-
 contextMenu:
   translateSelection: Traduzir seleção com LingoLens
 errors:
@@ -97,3 +112,11 @@ errors:
   invalidResponse: O serviço de tradução retornou uma resposta inválida.
   aborted: A tradução foi cancelada.
   notInjected: O LingoLens não pôde ser iniciado nesta página. Recarregue-a e tente novamente.
+engine:
+  google: Google Tradutor
+  bing: Tradutor do Bing
+  yandex: Tradutor Yandex
+languages:
+  auto: Auto
+theme:
+  label: Theme

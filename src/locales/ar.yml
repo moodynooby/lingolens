@@ -1,21 +1,28 @@
 extName: LingoLens – ترجمة صفحات الويب بذكاء
 extDescription: ترجمة صفحات الويب والنص المحدد بامتداد متصفح نظيف وسريع وجاهز للذكاء الاصطناعي.
 appName: LingoLens
-
 popup:
+  error: تعذر الترجمة
+  retry: إعادة المحاولة
+  reloadPage: أعد تحميل هذه الصفحة
+  swapLanguages: تبديل اللغات
+  autoSite: ترجمة هذا الموقع تلقائيًا
+  permissionNeeded: اسمح بالوصول إلى هذا الموقع لترجمته تلقائيًا
+  settings: الإعدادات
+  restricted: الترجمة غير متاحة على هذه الصفحة.
+  translated: تمت الترجمة إلى $targetLanguage
+  translating: جارٍ الترجمة…
+  translate: ترجمة
   readyTitle: جاهز للترجمة
-  readyBody: ترجمة هذه الصفحة إلى $targetLanguage.
-  translate: ترجمة هذه الصفحة
-  restore: إظهار الأصلية
-  translating: جاري الترجمة…
-  translated: مترجمة إلى $targetLanguage
-  error: فشلت الترجمة
-  progress: "$1% مترجم"
-  restricted: لا يمكن لـ LingoLens العمل على هذه الصفحة
-  retry: حاول مرة أخرى
-  reloadPage: إعادة تحميل الصفحة
-  settings: إعدادات
-
+  autoSiteBlocked: تم ضبط هذا الموقع على عدم الترجمة
+  restore: استعادة
+  browserExtension: Browser extension
+  showOriginal: Show original
+  retranslate: Retranslate
+  neverTranslateSiteActive: Never translate this site (active)
+  neverTranslateSite: Never translate this site
+  alwaysTranslateSiteActive: Always translate this site (active)
+  alwaysTranslateSite: Always translate this site
 options:
   title: إعدادات
   general: عام
@@ -53,7 +60,7 @@ options:
   noSiteRules: لا توجد قواعد مواقع بعد.
   grantPermission: منح إذن
   revokePermission: إلغاء الإذن
-  invalidPattern: "أدخل نمط اسم مضيف صالح مثل example.com أو *.example.com"
+  invalidPattern: أدخل نمط اسم مضيف صالح مثل example.com أو *.example.com
   languagePreferences: تفضيلات اللغة
   manageShortcuts: إدارة الاختصارات
   shortcutsUnavailable: لا يسمح هذا المتصفح للإضافات بفتح إعدادات الاختصارات. الاختصارات مذكورة أدناه.
@@ -70,10 +77,19 @@ options:
   privacy: خصوصية
   reportIssue: إبلاغ عن مشكلة
   improveTranslation: تحسين الترجمة
-
+  generalDescription: Configure your default translation preferences.
+  defaultEngine: Default engine
+  mode: Default mode
+  add: Add
+  modeAlways: Always translate
+  modeNever: Never translate
+  remove: Remove
+  configureShortcuts: Configure shortcuts
+  shortcutsNote: Shortcut names come from your browser.
+  description: Description
+  notSet: Not set
 common:
   loading: جاري التحميل…
-
 selection:
   title: ترجمة
   loading: جاري الترجمة…
@@ -85,7 +101,6 @@ selection:
   tooLong: التحديد طويل جداً. حدد نصاً أقل.
   empty: حدد بعض النص أولاً.
   copyError: لا يمكن نسخ الترجمة.
-
 contextMenu:
   translateSelection: مع LingoLens ترجمة الاختيار
 errors:
@@ -97,3 +112,11 @@ errors:
   invalidResponse: أعادت خدمة الترجمة استجابة غير قابلة للاستخدام.
   aborted: تم إلغاء الترجمة.
   notInjected: تعذّر تشغيل LingoLens على هذه الصفحة. أعد تحميلها ثم حاول مرة أخرى.
+engine:
+  google: ترجمة Google
+  bing: ترجمة Bing
+  yandex: ترجمة Yandex
+languages:
+  auto: Auto
+theme:
+  label: Theme

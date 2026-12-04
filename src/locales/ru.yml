@@ -1,21 +1,28 @@
 extName: LingoLens – Переводит веб-страницы интеллектуально
 extDescription: Переводит веб-страницы и выделенный текст в аккуратном, быстром расширении с поддержкой ИИ.
 appName: LingoLens
-
 popup:
-  readyTitle: Готов к переводу
-  readyBody: Перевести страницу на $targetLanguage.
-  translate: Перевести страницу
-  restore: Показать оригинал
-  translating: Перевод…
-  translated: Переведено на $targetLanguage
-  error: Перевод не удался
-  progress: "$1% переведено"
-  restricted: LingoLens не может работать на этой странице
-  retry: Попробовать снова
-  reloadPage: Обновить страницу
+  error: Ошибка перевода
+  retry: Повторить
+  reloadPage: Перезагрузить страницу
+  swapLanguages: Поменять языки местами
+  autoSite: Автоматически переводить этот сайт
+  permissionNeeded: Разрешите доступ к этому сайту для автоматического перевода
   settings: Настройки
-
+  restricted: Перевод недоступен на этой странице.
+  translated: Переведено на $targetLanguage
+  translating: Перевод…
+  translate: Перевести
+  readyTitle: Готово к переводу
+  autoSiteBlocked: Для этого сайта установлен запрет на перевод
+  restore: Показать оригинал
+  browserExtension: Browser extension
+  showOriginal: Show original
+  retranslate: Retranslate
+  neverTranslateSiteActive: Never translate this site (active)
+  neverTranslateSite: Never translate this site
+  alwaysTranslateSiteActive: Always translate this site (active)
+  alwaysTranslateSite: Always translate this site
 options:
   title: Настройки
   general: Общие
@@ -38,12 +45,12 @@ options:
     bing: Переводчик Bing
     yandex: Переводчик Yandex
   autoDetect: Автоопределение
-  translationDescription: "Выберите, как должен вести себя перевод на странице."
+  translationDescription: Выберите, как должен вести себя перевод на странице.
   autoTranslate: Авто-перевод
   autoTranslateDescription: Автоматически переводить страницы при загрузке.
   selectionTranslation: Перевод выделения
   selectionTranslationDescription: Показать кнопку перевода при выделении текста.
-  sitesDescription: "Контроль сайтов, которые всегда или никогда не переводятся."
+  sitesDescription: Контроль сайтов, которые всегда или никогда не переводятся.
   addSiteRule: Добавить правило сайта
   sitePattern: Шаблон сайта
   sitePatternPlaceholder: example.com или *.example.com
@@ -53,11 +60,11 @@ options:
   noSiteRules: Правил сайтов пока нет.
   grantPermission: Наделить правами
   revokePermission: Отнять права
-  invalidPattern: "Введите допустимый шаблон хоста, например example.com или *.example.com"
+  invalidPattern: Введите допустимый шаблон хоста, например example.com или *.example.com
   languagePreferences: Языковые предпочтения
   manageShortcuts: Управлять ярлыками
   shortcutsUnavailable: Этот браузер не разрешает расширениям открывать настройки сочетаний клавиш. Сочетания перечислены ниже.
-  themeDescription: "Выберите, как выглядит LingoLens."
+  themeDescription: Выберите, как выглядит LingoLens.
   shortcutsDescription: Горячие клавиши управляются браузером.
   noShortcuts: Нет доступных ярлыков.
   ruleBehavior: Поведение правил
@@ -70,10 +77,19 @@ options:
   privacy: Конфиденциальность
   reportIssue: Сообщить о проблеме
   improveTranslation: Улучшить перевод
-
+  generalDescription: Configure your default translation preferences.
+  defaultEngine: Default engine
+  mode: Default mode
+  add: Add
+  modeAlways: Always translate
+  modeNever: Never translate
+  remove: Remove
+  configureShortcuts: Configure shortcuts
+  shortcutsNote: Shortcut names come from your browser.
+  description: Description
+  notSet: Not set
 common:
   loading: Загрузка…
-
 selection:
   title: Перевод
   loading: Перевод…
@@ -85,7 +101,6 @@ selection:
   tooLong: Выделение слишком длинное. Выделите меньше текста.
   empty: Сначала выделите текст.
   copyError: Не удалось скопировать перевод.
-
 contextMenu:
   translateSelection: Перевести выделение с LingoLens
 errors:
@@ -97,3 +112,11 @@ errors:
   invalidResponse: Сервис перевода вернул непригодный ответ.
   aborted: Перевод отменён.
   notInjected: LingoLens не удалось запустить на этой странице. Перезагрузите её и попробуйте снова.
+engine:
+  google: Google Переводчик
+  bing: Переводчик Bing
+  yandex: Переводчик Яндекс
+languages:
+  auto: Auto
+theme:
+  label: Theme

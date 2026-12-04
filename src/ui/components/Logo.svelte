@@ -20,8 +20,8 @@ let { size = 40 }: { size?: number } = $props();
     place-items: center;
     width: var(--logo-size);
     height: var(--logo-size);
-    color: var(--ll-brand-contrast);
-    background: linear-gradient(135deg, var(--ll-blue-600), var(--ll-cyan-500));
+    color: var(--ll-accent-contrast);
+    background: linear-gradient(135deg, var(--ll-accent-600), var(--ll-accent-400));
     border-radius: var(--ll-radius-md);
     box-shadow: var(--ll-shadow-1);
   }

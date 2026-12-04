@@ -45,7 +45,9 @@ export function normalizeSitePattern(input: string): string {
   if (!trimmed) throw new SitePatternError('empty');
 
   const authority = trimmed.replace(schemePrefix, '').split(/[/?#]/, 1)[0] ?? '';
-  const host = authority.replace(/^(\*\.|\.+)/, '').replace(/\.+$/, '');
+  let host = authority.replace(/^(\*\.|\.+)/, '').replace(/\.+$/, '');
+  // Strip leading www. so apex and www share one rule
+  if (host.startsWith('www.')) host = host.slice(4);
 
   // `*`, `*://*/*`, and `https://*` would match every site.
   if (host === '*') throw new SitePatternError('too_broad');

@@ -114,7 +114,7 @@ const preview = $derived(
     height: 1.75rem;
     padding: 0;
     border: 0;
-    border-radius: var(--ll-radius-full);
+    border-radius: var(--ll-radius-pill);
     background: transparent;
     color: var(--ll-text-muted);
     font-size: var(--ll-text-lg);
@@ -154,7 +154,7 @@ const preview = $derived(
   .dot {
     width: 0.4rem;
     height: 0.4rem;
-    border-radius: var(--ll-radius-full);
+    border-radius: var(--ll-radius-pill);
     background: var(--ll-text-subtle);
     animation: ll-pulse 1s var(--ll-ease-out) infinite;
   }

@@ -1,21 +1,28 @@
 extName: LingoLens – Übersetzt Webseiten intelligent
-extDescription: "Übersetzt Webseiten und markierten Text mit einem sauberen, schnellen, kI-fähigen Browser-Add-on."
+extDescription: Übersetzt Webseiten und markierten Text mit einem sauberen, schnellen, kI-fähigen Browser-Add-on.
 appName: LingoLens
-
 popup:
-  readyTitle: Bereit zur Übersetzung
-  readyBody: Seite in $targetLanguage übersetzen.
-  translate: Seite übersetzen
-  restore: Original anzeigen
-  translating: Übersetzt…
-  translated: Übersetzt nach $targetLanguage
   error: Übersetzung fehlgeschlagen
-  progress: "$1% übersetzt"
-  restricted: LingoLens kann auf dieser Seite nicht ausgeführt werden
-  retry: Noch einmal versuchen
-  reloadPage: Seite neuladen
+  retry: Erneut versuchen
+  reloadPage: Diese Seite neu laden
+  swapLanguages: Sprachen tauschen
+  autoSite: Diese Website automatisch übersetzen
+  permissionNeeded: Zugriff auf diese Website erlauben, um sie automatisch zu übersetzen
   settings: Einstellungen
-
+  restricted: Die Übersetzung ist auf dieser Seite nicht verfügbar.
+  translated: Übersetzt nach $targetLanguage
+  translating: Wird übersetzt…
+  translate: Übersetzen
+  readyTitle: Bereit zum Übersetzen
+  autoSiteBlocked: Diese Website ist auf „Nie übersetzen“ gesetzt
+  restore: Original anzeigen
+  browserExtension: Browser extension
+  showOriginal: Show original
+  retranslate: Retranslate
+  neverTranslateSiteActive: Never translate this site (active)
+  neverTranslateSite: Never translate this site
+  alwaysTranslateSiteActive: Always translate this site (active)
+  alwaysTranslateSite: Always translate this site
 options:
   title: Einstellungen
   general: Allgemein
@@ -38,12 +45,12 @@ options:
     bing: Bing Übersetzer
     yandex: Yandex Übersetzer
   autoDetect: Automatische Erkennung
-  translationDescription: "Wähle, wie die Übersetzung auf der Seite ablaufen soll."
+  translationDescription: Wähle, wie die Übersetzung auf der Seite ablaufen soll.
   autoTranslate: Automatische Übersetzung
   autoTranslateDescription: Seiten beim Laden automatisch übersetzen.
   selectionTranslation: Ausgewählte Übersetzung
   selectionTranslationDescription: Beim Auswählen von Text eine Übersetzungsschaltfläche anzeigen.
-  sitesDescription: "Steuere, welche Sites immer oder nie übersetzt werden."
+  sitesDescription: Steuere, welche Sites immer oder nie übersetzt werden.
   addSiteRule: Seitenregel hinzufügen
   sitePattern: Seitenmuster
   sitePatternPlaceholder: example.com oder *.example.com
@@ -53,11 +60,11 @@ options:
   noSiteRules: Noch keine Seitenregeln.
   grantPermission: Berechtigung erteilen
   revokePermission: Berechtigung entziehen
-  invalidPattern: "Gib einen gültigen Hostnamen ein, z. B. example.com oder *.example.com"
+  invalidPattern: Gib einen gültigen Hostnamen ein, z. B. example.com oder *.example.com
   languagePreferences: Sprachpräferenzen
   manageShortcuts: Tastenkürzel verwalten
   shortcutsUnavailable: Dieser Browser erlaubt Erweiterungen nicht, seine Tastenkürzel-Einstellungen zu öffnen. Die Kürzel stehen unten.
-  themeDescription: "Wähle, wie LingoLens aussieht."
+  themeDescription: Wähle, wie LingoLens aussieht.
   shortcutsDescription: Tastenkürzel werden vom Browser verwaltet.
   noShortcuts: Keine Tastenkürzel verfügbar.
   ruleBehavior: Regelverhalten
@@ -70,10 +77,19 @@ options:
   privacy: Datenschutz
   reportIssue: Problem melden
   improveTranslation: Übersetzung verbessern
-
+  generalDescription: Configure your default translation preferences.
+  defaultEngine: Default engine
+  mode: Default mode
+  add: Add
+  modeAlways: Always translate
+  modeNever: Never translate
+  remove: Remove
+  configureShortcuts: Configure shortcuts
+  shortcutsNote: Shortcut names come from your browser.
+  description: Description
+  notSet: Not set
 common:
   loading: Lade…
-
 selection:
   title: Übersetzung
   loading: Übersetzung…
@@ -85,7 +101,6 @@ selection:
   tooLong: Auswahl zu lang. Wähle weniger Text.
   empty: Zuerst Text auswählen.
   copyError: Konnte Übersetzung nicht kopieren.
-
 contextMenu:
   translateSelection: Auswahl mit LingoLens übersetzen
 errors:
@@ -97,3 +112,11 @@ errors:
   invalidResponse: Der Übersetzungsdienst hat eine unbrauchbare Antwort geliefert.
   aborted: Die Übersetzung wurde abgebrochen.
   notInjected: LingoLens konnte auf dieser Seite nicht gestartet werden. Seite neu laden.
+engine:
+  google: Google Übersetzer
+  bing: Bing Übersetzer
+  yandex: Yandex Übersetzer
+languages:
+  auto: Auto
+theme:
+  label: Theme

@@ -1,21 +1,28 @@
 extName: LingoLens – 웹 페이지를 스마트하게 번역
 extDescription: 깨끗하고 빠른 AI 지원 브라우저 확장 프로그램으로 웹 페이지와 선택 텍스트를 번역합니다.
 appName: LingoLens
-
 popup:
-  readyTitle: 번역 준비
-  readyBody: $targetLanguage 로 번역합니다.
-  translate: 페이지 번역
-  restore: 원본 보기
-  translating: 번역중…
-  translated: $targetLanguage 로 번역됨
   error: 번역 실패
-  progress: "$1% 번역완료"
-  restricted: LingoLens 이 페이지에서 작동하지 않음
   retry: 다시 시도
-  reloadPage: 페이지 새로고침
+  reloadPage: 이 페이지 새로고침
+  swapLanguages: 언어 바꾸기
+  autoSite: 이 사이트 자동 번역
+  permissionNeeded: 이 사이트를 자동 번역하려면 접근을 허용하세요
   settings: 설정
-
+  restricted: 이 페이지에서는 번역을 사용할 수 없습니다.
+  translated: $targetLanguage로 번역됨
+  translating: 번역 중…
+  translate: 번역
+  readyTitle: 번역 준비 완료
+  autoSiteBlocked: 이 사이트는 번역 안 함으로 설정되어 있습니다
+  restore: 원문 보기
+  browserExtension: Browser extension
+  showOriginal: Show original
+  retranslate: Retranslate
+  neverTranslateSiteActive: Never translate this site (active)
+  neverTranslateSite: Never translate this site
+  alwaysTranslateSiteActive: Always translate this site (active)
+  alwaysTranslateSite: Always translate this site
 options:
   title: 설정
   general: 일반
@@ -53,7 +60,7 @@ options:
   noSiteRules: 아직 사이트 규칙이 없습니다.
   grantPermission: 권한 부여
   revokePermission: 권한 박탈
-  invalidPattern: "유효한 호스트 이름 예를 들어 example.com 또는 *.example.com 입력"
+  invalidPattern: 유효한 호스트 이름 예를 들어 example.com 또는 *.example.com 입력
   languagePreferences: 언어 환경설정
   manageShortcuts: 단축키 관리
   shortcutsUnavailable: 이 브라우저에서는 확장 프로그램이 단축키 설정을 열 수 없습니다. 단축키는 아래에 표시됩니다.
@@ -70,10 +77,19 @@ options:
   privacy: 개인정보
   reportIssue: 문제 보고
   improveTranslation: 번역 개선
-
+  generalDescription: Configure your default translation preferences.
+  defaultEngine: Default engine
+  mode: Default mode
+  add: Add
+  modeAlways: Always translate
+  modeNever: Never translate
+  remove: Remove
+  configureShortcuts: Configure shortcuts
+  shortcutsNote: Shortcut names come from your browser.
+  description: Description
+  notSet: Not set
 common:
   loading: 로드중…
-
 selection:
   title: 번역
   loading: 번역중…
@@ -85,7 +101,6 @@ selection:
   tooLong: 선택이 너무 깁니다. 더 적은 텍스트를 선택하세요.
   empty: 먼저 텍스트를 선택하세요.
   copyError: 번역 복사에 실패
-
 contextMenu:
   translateSelection: LingoLens 로 선택 영역 번역
 errors:
@@ -97,3 +112,11 @@ errors:
   invalidResponse: 번역 서비스가 사용할 수 없는 응답을 반환했습니다.
   aborted: 번역이 취소되었습니다.
   notInjected: 이 페이지에서 LingoLens 를 시작할 수 없습니다. 페이지를 새로 고친 후 다시 시도해 주세요.
+engine:
+  google: Google 번역
+  bing: Bing 번역
+  yandex: Yandex 번역
+languages:
+  auto: Auto
+theme:
+  label: Theme

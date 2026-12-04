@@ -1,21 +1,28 @@
 extName: LingoLens – Smart Translate Web Pages
 extDescription: Translate web pages and selected text with a clean, fast, AI-ready browser extension.
 appName: LingoLens
-
 popup:
-  readyTitle: Ready to translate
-  readyBody: Translate the text on this page into $targetLanguage without leaving it.
-  translate: Translate
-  restore: Restore
-  translating: Translating…
-  translated: Page translated to $targetLanguage
   error: Translation failed
-  progress: "$1% translated"
-  restricted: This page cannot be translated. Open a normal website and try again.
-  retry: Try again
-  reloadPage: Reload the page, then try again.
+  retry: Retry
+  reloadPage: Reload this page
+  swapLanguages: Swap languages
+  autoSite: Auto-translate this site
+  permissionNeeded: Allow access to this site to auto-translate it
   settings: Settings
-
+  restricted: Translation is unavailable on this page.
+  translated: Translated to $targetLanguage
+  translating: Translating…
+  translate: Translate
+  readyTitle: Ready to translate
+  autoSiteBlocked: This site is set to never translate
+  restore: Show original
+  browserExtension: Browser extension
+  showOriginal: Show original
+  retranslate: Retranslate
+  neverTranslateSiteActive: Never translate this site (active)
+  neverTranslateSite: Never translate this site
+  alwaysTranslateSiteActive: Always translate this site (active)
+  alwaysTranslateSite: Always translate this site
 options:
   title: Settings
   general: General
@@ -70,10 +77,19 @@ options:
   privacy: Privacy
   reportIssue: Report issue
   improveTranslation: Improve translation
-
+  generalDescription: Configure your default translation preferences.
+  defaultEngine: Default engine
+  mode: Default mode
+  add: Add
+  modeAlways: Always translate
+  modeNever: Never translate
+  remove: Remove
+  configureShortcuts: Configure shortcuts
+  shortcutsNote: Shortcut names come from your browser.
+  description: Description
+  notSet: Not set
 common:
   loading: Loading…
-
 selection:
   title: Translation
   loading: Translating…
@@ -85,10 +101,8 @@ selection:
   tooLong: Selection is too long. Select less text.
   empty: Select some text first.
   copyError: Could not copy the translation.
-
 contextMenu:
   translateSelection: Translate selection with LingoLens
-
 errors:
   generic: Something went wrong. Try again.
   network: Could not reach the translation service. Check your connection.
@@ -98,3 +112,11 @@ errors:
   invalidResponse: The translation service returned an unusable response.
   aborted: Translation was cancelled.
   notInjected: LingoLens could not start on this page. Reload it and try again.
+engine:
+  google: Google Translate
+  bing: Bing Translate
+  yandex: Yandex Translate
+languages:
+  auto: Auto
+theme:
+  label: Theme

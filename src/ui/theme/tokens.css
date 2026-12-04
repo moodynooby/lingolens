@@ -8,20 +8,26 @@
 :host {
   /* Typography */
   --ll-font-sans:
-    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --ll-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    "Inter", "Avenir Next", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --ll-font-mono: "JetBrains Mono", "SF Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+
+  --ll-text-2xs: 0.6875rem;
   --ll-text-xs: 0.75rem;
-  --ll-text-sm: 0.875rem;
-  --ll-text-md: 1rem;
+  --ll-text-sm: 0.8125rem;
+  --ll-text-md: 0.9375rem;
   --ll-text-lg: 1.125rem;
   --ll-text-xl: 1.375rem;
-  --ll-text-2xl: 1.75rem;
+
   --ll-leading-tight: 1.2;
   --ll-leading-normal: 1.5;
+  --ll-leading-relaxed: 1.6;
+
+  --ll-font-weight-normal: 400;
   --ll-font-weight-medium: 500;
   --ll-font-weight-semibold: 600;
+  --ll-font-weight-bold: 700;
 
-  /* Spacing */
+  /* Spacing (4px base) */
   --ll-space-1: 0.25rem;
   --ll-space-2: 0.5rem;
   --ll-space-3: 0.75rem;
@@ -35,42 +41,60 @@
   /* Radii */
   --ll-radius-sm: 0.375rem;
   --ll-radius-md: 0.625rem;
-  --ll-radius-lg: 1rem;
-  --ll-radius-full: 999px;
+  --ll-radius-lg: 0.875rem;
+  --ll-radius-xl: 1.25rem;
+  --ll-radius-pill: 999px;
 
   /* Motion */
-  --ll-duration-fast: 120ms;
-  --ll-duration-base: 200ms;
-  --ll-ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ll-duration-fast: 140ms;
+  --ll-duration-normal: 220ms;
+  --ll-duration-slow: 320ms;
+  --ll-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ll-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   /* Layers */
   --ll-z-popover: 2147483000;
-  --ll-z-modal: 2147483001;
 
-  /* Brand palette */
-  --ll-blue-200: oklch(88% 0.06 255);
-  --ll-blue-300: oklch(80% 0.11 255);
-  --ll-blue-500: oklch(62% 0.18 255);
-  --ll-blue-600: oklch(54% 0.2 255);
-  --ll-blue-700: oklch(47% 0.19 255);
-  --ll-cyan-500: oklch(72% 0.14 210);
+  /* Neutral primitives - warm slate */
+  --ll-neutral-0: oklch(99.2% 0.004 80);
+  --ll-neutral-25: oklch(97.8% 0.005 80);
+  --ll-neutral-50: oklch(96.2% 0.006 75);
+  --ll-neutral-100: oklch(93.5% 0.008 75);
+  --ll-neutral-200: oklch(90% 0.01 70);
+  --ll-neutral-300: oklch(84% 0.012 65);
+  --ll-neutral-400: oklch(68% 0.015 60);
+  --ll-neutral-500: oklch(54% 0.015 55);
+  --ll-neutral-600: oklch(42% 0.014 50);
+  --ll-neutral-700: oklch(33% 0.012 45);
+  --ll-neutral-800: oklch(25% 0.01 40);
+  --ll-neutral-900: oklch(19% 0.008 35);
+  --ll-neutral-950: oklch(14% 0.006 30);
 
-  /* Status palette */
+  /* Accent primitives - indigo blue */
+  --ll-accent-100: oklch(94.5% 0.03 265);
+  --ll-accent-200: oklch(89% 0.055 265);
+  --ll-accent-300: oklch(80% 0.095 265);
+  --ll-accent-400: oklch(71% 0.14 265);
+  --ll-accent-500: oklch(62% 0.17 265);
+  --ll-accent-600: oklch(54% 0.18 265);
+  --ll-accent-700: oklch(46% 0.16 265);
+  --ll-accent-800: oklch(38% 0.13 265);
+
+  /* Status primitives */
   --ll-red-100: oklch(95% 0.025 25);
-  --ll-red-200: oklch(89% 0.055 25);
-  --ll-red-300: oklch(75% 0.16 25);
-  --ll-red-600: oklch(55% 0.2 25);
-  --ll-red-700: oklch(44% 0.17 25);
-  --ll-red-900: oklch(27% 0.07 25);
-  --ll-green-100: oklch(96% 0.025 155);
-  --ll-green-200: oklch(90% 0.055 155);
-  --ll-green-300: oklch(78% 0.13 155);
-  --ll-green-600: oklch(52% 0.14 155);
-  --ll-green-700: oklch(42% 0.11 155);
-  --ll-green-900: oklch(27% 0.05 155);
-  --ll-amber-100: oklch(96% 0.04 85);
-  --ll-amber-200: oklch(90% 0.08 85);
-  --ll-amber-300: oklch(82% 0.12 85);
-  --ll-amber-700: oklch(46% 0.11 80);
-  --ll-amber-900: oklch(29% 0.06 80);
+  --ll-red-300: oklch(82% 0.11 25);
+  --ll-red-500: oklch(62% 0.2 25);
+  --ll-red-700: oklch(48% 0.17 25);
+  --ll-red-900: oklch(30% 0.08 25);
+
+  --ll-green-100: oklch(95.5% 0.04 155);
+  --ll-green-300: oklch(83% 0.11 155);
+  --ll-green-600: oklch(58% 0.15 155);
+  --ll-green-700: oklch(48% 0.13 155);
+  --ll-green-900: oklch(30% 0.06 155);
+
+  --ll-amber-100: oklch(96% 0.045 85);
+  --ll-amber-300: oklch(84% 0.13 85);
+  --ll-amber-700: oklch(50% 0.12 75);
+  --ll-amber-900: oklch(32% 0.07 75);
 }

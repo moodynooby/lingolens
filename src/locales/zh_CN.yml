@@ -1,21 +1,28 @@
 extName: LingoLens – 智能翻译网页
 extDescription: 使用干净、快速、AI 就绪的浏览器扩展翻译网页和选定文本。
 appName: LingoLens
-
 popup:
-  readyTitle: 准备好翻译
-  readyBody: 将此页面翻译成 $targetLanguage。
-  translate: 翻译此页面
-  restore: 显示原文
-  translating: 正在翻译…
-  translated: 已翻译成 $targetLanguage
   error: 翻译失败
-  progress: "$1% 翻译完成"
-  restricted: LingoLens 无法在该页面上运行
-  retry: 再次尝试
-  reloadPage: 重新加载页面
+  retry: 重试
+  reloadPage: 重新加载此页面
+  swapLanguages: 交换语言
+  autoSite: 自动翻译此网站
+  permissionNeeded: 允许访问此网站以自动翻译
   settings: 设置
-
+  restricted: 此页面无法使用翻译。
+  translated: 已翻译为 $targetLanguage
+  translating: 翻译中…
+  translate: 翻译
+  readyTitle: 准备翻译
+  autoSiteBlocked: 此网站已设置为从不翻译
+  restore: 显示原文
+  browserExtension: Browser extension
+  showOriginal: Show original
+  retranslate: Retranslate
+  neverTranslateSiteActive: Never translate this site (active)
+  neverTranslateSite: Never translate this site
+  alwaysTranslateSiteActive: Always translate this site (active)
+  alwaysTranslateSite: Always translate this site
 options:
   title: 设置
   general: 常规
@@ -53,7 +60,7 @@ options:
   noSiteRules: 暂无站点规则。
   grantPermission: 授权
   revokePermission: 撤销授权
-  invalidPattern: "输入有效的主机名，如 example.com 或 *.example.com"
+  invalidPattern: 输入有效的主机名，如 example.com 或 *.example.com
   languagePreferences: 语言偏好
   manageShortcuts: 管理快捷键
   shortcutsUnavailable: 此浏览器不允许扩展打开其快捷键设置。快捷键列在下方。
@@ -70,10 +77,19 @@ options:
   privacy: 隐私
   reportIssue: 报告问题
   improveTranslation: 改进翻译
-
+  generalDescription: Configure your default translation preferences.
+  defaultEngine: Default engine
+  mode: Default mode
+  add: Add
+  modeAlways: Always translate
+  modeNever: Never translate
+  remove: Remove
+  configureShortcuts: Configure shortcuts
+  shortcutsNote: Shortcut names come from your browser.
+  description: Description
+  notSet: Not set
 common:
   loading: 加载中…
-
 selection:
   title: 翻译
   loading: 正在翻译…
@@ -85,7 +101,6 @@ selection:
   tooLong: 选中过多文本。请选更少。
   empty: 先选中文本。
   copyError: 无法复制翻译。
-
 contextMenu:
   translateSelection: 用 LingoLens 翻译选区
 errors:
@@ -97,3 +112,11 @@ errors:
   invalidResponse: 翻译服务返回了无法使用的结果。
   aborted: 翻译已取消。
   notInjected: LingoLens 无法在此页面启动，请重新加载页面后重试。
+engine:
+  google: Google 翻译
+  bing: 必应翻译
+  yandex: Yandex 翻译
+languages:
+  auto: Auto
+theme:
+  label: Theme

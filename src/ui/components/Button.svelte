@@ -9,78 +9,89 @@ let {
   size = 'md',
   type = 'button',
   disabled = false,
-  children,
   onclick,
+  children,
 }: {
   variant?: Variant;
   size?: Size;
   type?: 'button' | 'submit' | 'reset';
   disabled?: boolean;
+  onclick?: (e: MouseEvent) => void;
   children?: Snippet;
-  onclick?: (event: MouseEvent) => void;
 } = $props();
 </script>
 
-<button {type} {disabled} {onclick} class="button {variant} {size}">
+<button class={`btn ${variant} ${size}`} {type} {disabled} {onclick}>
   {@render children?.()}
 </button>
 
 <style>
-  .button {
+  .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: var(--ll-space-2);
     border: 1px solid transparent;
     border-radius: var(--ll-radius-md);
-    font-weight: 600;
+    font-weight: var(--ll-font-weight-medium);
     line-height: 1;
-    text-decoration: none;
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+    cursor: pointer;
     transition:
-      background var(--ll-duration-fast) var(--ll-ease-out),
+      background-color var(--ll-duration-fast) var(--ll-ease-out),
       border-color var(--ll-duration-fast) var(--ll-ease-out),
       color var(--ll-duration-fast) var(--ll-ease-out),
+      box-shadow var(--ll-duration-fast) var(--ll-ease-out),
       transform var(--ll-duration-fast) var(--ll-ease-out);
   }
 
-  .button:active:not(:disabled) {
-    transform: translateY(1px);
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
   }
 
-  .button:disabled {
-    opacity: 0.55;
+  .btn:not(:disabled):active {
+    transform: translateY(0.5px) scale(0.995);
   }
 
   .sm {
-    min-height: 2rem;
-    padding: 0 var(--ll-space-3);
+    padding: 0.4375rem 0.75rem;
     font-size: var(--ll-text-xs);
+    border-radius: var(--ll-radius-sm);
   }
 
   .md {
-    min-height: 2.5rem;
-    padding: 0 var(--ll-space-4);
+    padding: 0.5625rem 1rem;
     font-size: var(--ll-text-sm);
   }
 
   .primary {
-    background: var(--ll-accent);
+    background: linear-gradient(180deg, color-mix(in oklch, var(--ll-accent) 92%, white 8%), var(--ll-accent));
     color: var(--ll-accent-contrast);
+    border-color: color-mix(in oklch, var(--ll-accent) 85%, black 15%);
+    box-shadow:
+      0 1px 2px color-mix(in oklch, var(--ll-accent) 30%, transparent),
+      inset 0 1px 0 color-mix(in oklch, white 18%, transparent);
   }
 
   .primary:hover:not(:disabled) {
-    background: var(--ll-accent-hover);
+    background: linear-gradient(180deg, color-mix(in oklch, var(--ll-accent-hover) 90%, white 10%), var(--ll-accent-hover));
+    box-shadow:
+      0 4px 12px -2px color-mix(in oklch, var(--ll-accent) 40%, transparent),
+      inset 0 1px 0 color-mix(in oklch, white 20%, transparent);
   }
 
   .secondary {
-    background: var(--ll-surface);
-    border-color: var(--ll-border);
+    background: var(--ll-surface-raised);
     color: var(--ll-text);
+    border-color: var(--ll-border);
+    box-shadow: var(--ll-shadow-1);
   }
 
   .secondary:hover:not(:disabled) {
+    background: var(--ll-surface-sunken);
     border-color: var(--ll-border-strong);
-    background: var(--ll-surface-raised);
   }
 
   .ghost {
@@ -94,11 +105,13 @@ let {
   }
 
   .danger {
-    background: var(--ll-danger);
-    color: var(--ll-accent-contrast);
+    background: var(--ll-danger-subtle);
+    color: var(--ll-danger);
+    border-color: color-mix(in oklch, var(--ll-danger) 20%, transparent);
   }
 
   .danger:hover:not(:disabled) {
-    filter: brightness(1.06);
+    background: color-mix(in oklch, var(--ll-danger) 14%, var(--ll-surface-raised));
+    border-color: color-mix(in oklch, var(--ll-danger) 30%, transparent);
   }
 </style>

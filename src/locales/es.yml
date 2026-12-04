@@ -1,21 +1,28 @@
 extName: LingoLens – Traduce páginas web inteligentemente
-extDescription: "Traduce páginas web y texto seleccionado con una extensión de navegador limpia, rápida y preparada para IA."
+extDescription: Traduce páginas web y texto seleccionado con una extensión de navegador limpia, rápida y preparada para IA.
 appName: LingoLens
-
 popup:
-  readyTitle: Listo para traducir
-  readyBody: Traducir esta página a $targetLanguage.
-  translate: Traducir esta página
-  restore: Mostrar original
-  translating: Traduciendo…
-  translated: Traducido a $targetLanguage
   error: La traducción falló
-  progress: "$1% traducido"
-  restricted: LingoLens no puede ejecutarse en esta página
-  retry: Intentar de nuevo
-  reloadPage: Recargar página
+  retry: Reintentar
+  reloadPage: Recargar esta página
+  swapLanguages: Intercambiar idiomas
+  autoSite: Traducir este sitio automáticamente
+  permissionNeeded: Permitir acceso a este sitio para traducirlo automáticamente
   settings: Ajustes
-
+  restricted: La traducción no está disponible en esta página.
+  translated: Traducido a $targetLanguage
+  translating: Traduciendo…
+  translate: Traducir
+  readyTitle: Listo para traducir
+  autoSiteBlocked: Este sitio está configurado para no traducirse
+  restore: Mostrar original
+  browserExtension: Browser extension
+  showOriginal: Show original
+  retranslate: Retranslate
+  neverTranslateSiteActive: Never translate this site (active)
+  neverTranslateSite: Never translate this site
+  alwaysTranslateSiteActive: Always translate this site (active)
+  alwaysTranslateSite: Always translate this site
 options:
   title: Ajustes
   general: General
@@ -53,7 +60,7 @@ options:
   noSiteRules: Aún no hay reglas de sitio.
   grantPermission: Conceder permiso
   revokePermission: Revocar permiso
-  invalidPattern: "Introduce un patrón de nombre de host válido como example.com o *.example.com"
+  invalidPattern: Introduce un patrón de nombre de host válido como example.com o *.example.com
   languagePreferences: Preferencias de idioma
   manageShortcuts: Gestionar atajos
   shortcutsUnavailable: Este navegador no permite que las extensiones abran su configuración de atajos. Los atajos se listan abajo.
@@ -70,10 +77,19 @@ options:
   privacy: Privacidad
   reportIssue: Informar de un problema
   improveTranslation: Mejorar la traducción
-
+  generalDescription: Configure your default translation preferences.
+  defaultEngine: Default engine
+  mode: Default mode
+  add: Add
+  modeAlways: Always translate
+  modeNever: Never translate
+  remove: Remove
+  configureShortcuts: Configure shortcuts
+  shortcutsNote: Shortcut names come from your browser.
+  description: Description
+  notSet: Not set
 common:
   loading: Cargando…
-
 selection:
   title: Traducción
   loading: Traduciendo…
@@ -85,7 +101,6 @@ selection:
   tooLong: La selección es demasiado larga. Selecciona menos texto.
   empty: Selecciona primero algún texto.
   copyError: No se pudo copiar la traducción.
-
 contextMenu:
   translateSelection: Traducir selección con LingoLens
 errors:
@@ -97,3 +112,11 @@ errors:
   invalidResponse: El servicio de traducción devolvió una respuesta no válida.
   aborted: La traducción se ha cancelado.
   notInjected: LingoLens no pudo iniciarse en esta página. Recárgala e inténtalo de nuevo.
+engine:
+  google: Traductor de Google
+  bing: Traductor de Bing
+  yandex: Traductor de Yandex
+languages:
+  auto: Auto
+theme:
+  label: Theme
