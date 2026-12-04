@@ -24,7 +24,6 @@
   "scripts": {
     "dev": "wxt",
     "dev:firefox": "wxt -b firefox",
-    "dev:doctor": "node scripts/dev/browser.ts doctor",
     "build": "wxt build",
     "build:firefox": "wxt build -b firefox",
     "check:manifest": "node scripts/check-manifest.mjs",

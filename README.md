@@ -23,12 +23,11 @@ This repo uses:
 
 ```bash
 pnpm install
-pnpm dev:doctor # confirm the browser `pnpm dev` will use
 pnpm dev # Chrome dev build
 pnpm dev:firefox # Firefox dev build
 ```
 
-`pnpm dev` and `pnpm dev:firefox` resolve a browser for their own target and use a development profile under `.dev/`. Chrome prefers Chromium or Chrome for Testing: branded builds 137+ refuse `--load-extension`, so with only those installed, or with no graphical session, the dev server builds and watches and prints the unpacked path to load manually. Firefox works with snap/Flatpak installs too, because web-ext installs the temporary add-on over remote debugging. `pnpm dev:doctor` prints both targets' resolved binaries and reasons. `pnpm verify` runs every gate the CI runs.
+`pnpm dev` and `pnpm dev:firefox` resolve a browser for their own target and use a development profile under `.dev/`. Chrome prefers Chromium or Chrome for Testing: branded builds 137+ refuse `--load-extension`, so with only those installed, or with no graphical session, the dev server builds and watches and prints the unpacked path to load manually. Firefox works with snap/Flatpak installs too, because web-ext installs the temporary add-on over remote debugging. `pnpm verify` runs every gate the CI runs.
 
 Contributors and coding agents: read [`AGENTS.md`](AGENTS.md) for commands, architecture rules, and known gotchas.
 

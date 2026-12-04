@@ -1,17 +1,14 @@
-#!/usr/bin/env node
 /**
  * Dev browser resolution for `wxt`.
  *
  * Everything the dev loop needs to know about browsers lives here: where they
  * are, whether they can load an unpacked extension, and whether a window can
- * open at all. `wxt.config.ts` imports the pure parts; running this file prints
- * the same facts (`node scripts/dev/browser.ts doctor`).
+ * open at all. `wxt.config.ts` imports the pure parts.
  */
 import { execFileSync } from 'node:child_process';
-import { type Dirent, existsSync, readdirSync, readFileSync } from 'node:fs';
+import { type Dirent, existsSync, readdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
 
 /**
  * Where each browser usually lives.
@@ -354,76 +351,4 @@ export function hasDisplay(
 ): boolean {
   if (platform === 'darwin' || platform === 'win32') return true;
   return Boolean(env.DISPLAY || env.WAYLAND_DISPLAY);
-}
-
-function doctor(strict: boolean): number {
-  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as {
-    engines?: { node?: string };
-    packageManager?: string;
-  };
-
-  const detected = detectBrowsers();
-  const display = hasDisplay();
-  const chromeBlock = webExtConfig(detected, { display, target: 'chrome' });
-  const firefoxBlock = webExtConfig(detected, { display, target: 'firefox' });
-  const canLaunch = !chromeBlock.disabled || !firefoxBlock.disabled;
-
-  const describe = (browser: DetectedBrowser | null) => {
-    if (!browser) return 'not found';
-    const verdict = browser.canLoadUnpacked ? 'can load unpacked' : 'CANNOT load unpacked';
-    return `${browser.version ?? 'unknown version'}  ${browser.channel}  ${verdict}  ${browser.path}`;
-  };
-
-  const describeLaunch = (block: WebExtOverrides): string => {
-    if (!block.disabled) return `enabled, ${block.chromiumProfile ?? block.firefoxProfile}`;
-    if (!display) return 'disabled: no display (build + watch only)';
-    return 'disabled: no usable browser';
-  };
-
-  const rows: [string, string][] = [
-    ['chrome', describe(detected.chrome)],
-    ['firefox', describe(detected.firefox)],
-    ['pnpm dev', describeLaunch(chromeBlock)],
-    ['pnpm dev:firefox', describeLaunch(firefoxBlock)],
-    ['node', `${process.version} (engines: ${pkg.engines?.node ?? 'unset'})`],
-    [
-      'pnpm',
-      process.env.npm_config_user_agent?.match(/pnpm\/(\S+)/)?.[1] ??
-        pkg.packageManager ??
-        'unknown',
-    ],
-  ];
-
-  const width = Math.max(...rows.map(([label]) => label.length));
-  console.log('LingoLens dev environment\n');
-  for (const [label, value] of rows) console.log(`  ${label.padEnd(width)}  ${value}`);
-
-  const warnings = detected.notes.filter((note) => note.level === 'warn');
-  if (warnings.length > 0) {
-    console.log('\nWarnings');
-    for (const note of warnings) console.log(`  - ${note.message}`);
-  }
-
-  if (canLaunch) return 0;
-  if (strict) {
-    console.log('\n--strict: no usable graphical browser.');
-    return 1;
-  }
-  console.log(
-    `\nLoad an unpacked build manually:\n` +
-      `  pnpm dev          ${resolve('.output/chrome-mv3-dev')}\n` +
-      `  pnpm dev:firefox  ${resolve('.output/firefox-mv3-dev')}\n` +
-      `or install a browser that can load one: ${BROWSER_INSTALL_HINT}.`,
-  );
-  return 0;
-}
-
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const args = process.argv.slice(2);
-  if (args[0] === 'doctor') {
-    process.exitCode = doctor(args.includes('--strict'));
-  } else {
-    console.error('usage: node scripts/dev/browser.ts doctor [--strict]');
-    process.exitCode = 1;
-  }
 }

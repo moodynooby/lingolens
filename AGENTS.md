@@ -8,7 +8,6 @@ Use pnpm (`packageManager` is `pnpm@12.21.0`). CI runs Node 24.
 
 ```bash
 pnpm install # postinstall runs `wxt prepare`
-pnpm dev:doctor # prints detected browsers, switches, and whether a window can open
 pnpm dev # Chrome dev build, extension loaded into `.dev/chrome-profile`
 pnpm dev:firefox # Firefox dev build
 pnpm lint # biome check . (also checks Markdown and CSS)
@@ -26,7 +25,7 @@ Before you ask for a merge, `pnpm verify` must pass: it runs lint, typecheck, te
 
 ## Dev loop
 
-`pnpm dev`/`pnpm dev:firefox` resolve a binary for their own target (`scripts/dev/browser.ts`): `CHROME_PATH`/`FIREFOX_PATH` first, then well-known installs. A Chrome run never launches Firefox, and vice versa. Chrome search order is Chrome for Testing under `.cache/chrome-for-testing` or `~/.cache/puppeteer`, system Chromium, then branded Chrome. Firefox uses the system install or snap/Flatpak: web-ext installs the temporary add-on over remote debugging, so sandboxed Firefox works (verified with snap Firefox 161). Profiles live in `.dev/` and survive restarts, so logins and settings stick between runs. Chrome 137+ branded builds cannot load an unpacked extension from the command line; when only those are installed, `pnpm dev` builds and watches without launching a browser and prints the unpacked path to load manually. `pnpm dev:doctor` prints both targets' verdicts and reasons; install a usable Chrome with `npx @puppeteer/browsers install chrome@stable`.
+`pnpm dev`/`pnpm dev:firefox` resolve a binary for their own target (`scripts/dev/browser.ts`): `CHROME_PATH`/`FIREFOX_PATH` first, then well-known installs. A Chrome run never launches Firefox, and vice versa. Chrome search order is Chrome for Testing under `.cache/chrome-for-testing` or `~/.cache/puppeteer`, system Chromium, then branded Chrome. Firefox uses the system install or snap/Flatpak: web-ext installs the temporary add-on over remote debugging, so sandboxed Firefox works (verified with snap Firefox 161). Profiles live in `.dev/` and survive restarts, so logins and settings stick between runs. Chrome 137+ branded builds cannot load an unpacked extension from the command line; when only those are installed, `pnpm dev` builds and watches without launching a browser and prints the unpacked path to load manually. Install a usable Chrome with `npx @puppeteer/browsers install chrome@stable`.
 
 Without a display (`DISPLAY`/`WAYLAND_DISPLAY` unset, as in an agent shell), the browser is not started: `pnpm dev` builds, watches, and prints the unpacked path to load manually. Agents cannot smoke-test UI that way — verify logic with `pnpm test`, and leave window-level checks to a human with a graphical session.
 
@@ -82,7 +81,7 @@ Without a display (`DISPLAY`/`WAYLAND_DISPLAY` unset, as in an agent shell), the
 
 **Coverage.** `pnpm test:coverage` counts every `src/**` file, including ones no test imports, and enforces the thresholds in `vitest.config.ts`. Raise them as tests land; do not lower them to pass.
 
-**Dev browser.** Chrome 137+ branded builds refuse `--load-extension`, and the old `--disable-features=DisableLoadExtensionCommandLineSwitch` escape hatch is gone in current stable (158 here). Only Chromium or Chrome for Testing can launch the unpacked Chrome build; never re-add the feature flag: it does nothing and hides a dead dev loop. Firefox is different: web-ext installs the add-on over remote debugging, so `pnpm dev:firefox` works with snap and Flatpak Firefox (verified with snap Firefox 161) and `scripts/dev/browser.ts` allows them. Chrome snap/Flatpak builds still cannot load unpacked extensions. The launcher is target-aware: when only Firefox is usable, `pnpm dev` refuses to launch instead of opening a Chrome with no extension, while `pnpm dev:firefox` still works. `pnpm dev:doctor` explains both verdicts.
+**Dev browser.** Chrome 137+ branded builds refuse `--load-extension`, and the old `--disable-features=DisableLoadExtensionCommandLineSwitch` escape hatch is gone in current stable (158 here). Only Chromium or Chrome for Testing can launch the unpacked Chrome build; never re-add the feature flag: it does nothing and hides a dead dev loop. Firefox is different: web-ext installs the add-on over remote debugging, so `pnpm dev:firefox` works with snap and Flatpak Firefox (verified with snap Firefox 161) and `scripts/dev/browser.ts` allows them. Chrome snap/Flatpak builds still cannot load unpacked extensions. The launcher is target-aware: when only Firefox is usable, `pnpm dev` refuses to launch instead of opening a Chrome with no extension, while `pnpm dev:firefox` still works.
 
 **Manifest.** Firefox minimum is 140 (`strict_min_version`), and `data_collection_permissions` with `websiteContent` is required because page text is sent to providers. Host permissions are the exact provider hosts only. Do not add `<all_urls>`. Adding a host is a manifest change and a store review. `pnpm check:manifest` asserts both built manifests; expected permissions are `storage`, `activeTab`, `scripting`, plus `contextMenus` on Chrome or `menus` on Firefox. Update the checker in the same change as any intentional permission change.
 
