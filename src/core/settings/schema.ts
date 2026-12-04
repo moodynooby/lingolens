@@ -47,12 +47,10 @@ export interface Settings {
   uiLanguage: UiLanguage;
   /** ISO 639-1 code or `auto`. */
   sourceLanguage: string;
-  /** ISO 639-1 code. */
   targetLanguage: string;
   engine: EngineId;
   /** Global switch; site rules decide where it applies. */
   autoTranslate: boolean;
-  /** Show the selection popover after text selection. */
   selectionTranslation: boolean;
   /** Ordered rules. `never` wins over `always`. */
   siteRules: SiteRule[];
@@ -116,7 +114,6 @@ function normalizeSiteRules(value: unknown[]): SiteRule[] {
 }
 
 function normalizeLanguage(value: unknown, fallback: string, allowAuto: boolean): string {
-  if (value === 'auto') return allowAuto ? 'auto' : fallback;
   if (!isLanguageCode(value)) return fallback;
 
   const code = value.trim().toLowerCase();

@@ -12,6 +12,7 @@ import type {
   TranslationBatchResponse,
 } from '@/core/messaging/contracts';
 import type { Settings, ThemePreference } from '@/core/settings/schema';
+import { newContextId } from '@/core/translation/context';
 import { TranslationError, toErrorPayload } from '@/core/translation/errors';
 import { applyTheme } from '@/ui/theme/apply-theme';
 import Popover from './Popover.svelte';
@@ -77,12 +78,6 @@ function initialState(): PopoverState {
     placement: 'below',
     copied: false,
   };
-}
-
-function createContextId(): string {
-  const cryptoApi = globalThis.crypto;
-  if (cryptoApi && typeof cryptoApi.randomUUID === 'function') return cryptoApi.randomUUID();
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 }
 
 function abortedResponse(): SelectionTranslateResponse {
@@ -178,7 +173,7 @@ export class SelectionTranslationController {
       ...position,
     });
 
-    const context = `selection:${createContextId()}`;
+    const context = `selection:${newContextId()}`;
     this.currentRequest = context;
 
     try {

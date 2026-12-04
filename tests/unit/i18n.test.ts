@@ -93,11 +93,6 @@ describe('i18n messages', () => {
     setUiLanguage('en');
   });
 
-  it('substitutes positional indexes from an array', () => {
-    setUiLanguage('en');
-    expect(t('popup.translated', { targetLanguage: 'German' })).toBe('Translated to German');
-  });
-
   it('substitutes named placeholders in translated message', () => {
     setUiLanguage('en');
     expect(t('popup.translated', { targetLanguage: 'German' })).toBe('Translated to German');
@@ -224,6 +219,13 @@ describe('locale files', () => {
     }
 
     expect(copied).toEqual([]);
+  });
+
+  it('resolves the theme labels the toggle cycles through', () => {
+    for (const theme of ['system', 'light', 'dark'] as const) {
+      // ThemeToggle picks its label at runtime, so a missing key renders raw text.
+      expect(t(`theme.${theme}`)).not.toBe(`theme.${theme}`);
+    }
   });
 
   it('resolves every error code to a message that exists', () => {

@@ -16,13 +16,15 @@ popup:
   readyTitle: Готово к переводу
   autoSiteBlocked: Для этого сайта установлен запрет на перевод
   restore: Показать оригинал
-  browserExtension: Browser extension
-  showOriginal: Show original
+  browserExtension: Расширение браузера
+  showOriginal: Показать оригинал
   retranslate: Retranslate
-  neverTranslateSiteActive: Never translate this site (active)
-  neverTranslateSite: Never translate this site
-  alwaysTranslateSiteActive: Always translate this site (active)
-  alwaysTranslateSite: Always translate this site
+  neverTranslateSiteActive: Никогда не переводить этот сайт (включено)
+  neverTranslateSite: Никогда не переводить этот сайт
+  alwaysTranslateSiteActive: Всегда переводить этот сайт (включено)
+  alwaysTranslateSite: Всегда переводить этот сайт
+  sourceLanguage: Исходный язык
+  targetLanguage: Целевой язык
 options:
   title: Настройки
   general: Общие
@@ -77,17 +79,17 @@ options:
   privacy: Конфиденциальность
   reportIssue: Сообщить о проблеме
   improveTranslation: Улучшить перевод
-  generalDescription: Configure your default translation preferences.
-  defaultEngine: Default engine
-  mode: Default mode
+  generalDescription: Настройте параметры перевода по умолчанию.
+  defaultEngine: Механизм перевода по умолчанию
+  mode: Режим по умолчанию
   add: Add
-  modeAlways: Always translate
-  modeNever: Never translate
+  modeAlways: Всегда переводить
+  modeNever: Никогда не переводить
   remove: Remove
-  configureShortcuts: Configure shortcuts
-  shortcutsNote: Shortcut names come from your browser.
+  configureShortcuts: Настроить сочетания клавиш
+  shortcutsNote: Названия сочетаний клавиш зависят от браузера.
   description: Description
-  notSet: Not set
+  notSet: Не задано
 common:
   loading: Загрузка…
 selection:
@@ -120,3 +122,6 @@ languages:
   auto: Auto
 theme:
   label: Theme
+  system: Системная
+  light: Светлая
+  dark: Тёмная

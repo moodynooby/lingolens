@@ -16,13 +16,15 @@ popup:
   readyTitle: 번역 준비 완료
   autoSiteBlocked: 이 사이트는 번역 안 함으로 설정되어 있습니다
   restore: 원문 보기
-  browserExtension: Browser extension
-  showOriginal: Show original
+  browserExtension: 브라우저 확장 프로그램
+  showOriginal: 원문 보기
   retranslate: Retranslate
-  neverTranslateSiteActive: Never translate this site (active)
-  neverTranslateSite: Never translate this site
-  alwaysTranslateSiteActive: Always translate this site (active)
-  alwaysTranslateSite: Always translate this site
+  neverTranslateSiteActive: 이 사이트 번역 안 함 (활성)
+  neverTranslateSite: 이 사이트 번역 안 함
+  alwaysTranslateSiteActive: 이 사이트 항상 번역 (활성)
+  alwaysTranslateSite: 이 사이트 항상 번역
+  sourceLanguage: 원본 언어
+  targetLanguage: 대상 언어
 options:
   title: 설정
   general: 일반
@@ -77,17 +79,17 @@ options:
   privacy: 개인정보
   reportIssue: 문제 보고
   improveTranslation: 번역 개선
-  generalDescription: Configure your default translation preferences.
-  defaultEngine: Default engine
-  mode: Default mode
+  generalDescription: 기본 번역 환경을 설정합니다.
+  defaultEngine: 기본 엔진
+  mode: 기본 모드
   add: Add
-  modeAlways: Always translate
-  modeNever: Never translate
+  modeAlways: 항상 번역
+  modeNever: 번역 안 함
   remove: Remove
-  configureShortcuts: Configure shortcuts
-  shortcutsNote: Shortcut names come from your browser.
+  configureShortcuts: 단축키 설정
+  shortcutsNote: 단축키 이름은 브라우저에서 가져옵니다.
   description: Description
-  notSet: Not set
+  notSet: 설정 안 됨
 common:
   loading: 로드중…
 selection:
@@ -120,3 +122,6 @@ languages:
   auto: Auto
 theme:
   label: Theme
+  system: 시스템
+  light: 라이트
+  dark: 다크

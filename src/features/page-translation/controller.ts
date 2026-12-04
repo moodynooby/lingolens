@@ -11,6 +11,7 @@ import type {
   TranslationErrorPayload,
 } from '@/core/messaging/contracts';
 import { defaultSettings, type Settings } from '@/core/settings/schema';
+import { newContextId } from '@/core/translation/context';
 import { toErrorPayload } from '@/core/translation/errors';
 import { BatchClient } from './batch-client';
 import { createPageFilter } from './filters';
@@ -29,12 +30,6 @@ export interface PageTranslationControllerOptions {
 
 /** Wait this long after the last node settles before calling the page done. */
 const FINISH_DELAY_MS = 150;
-
-function createContextId(): string {
-  const cryptoApi = globalThis.crypto;
-  if (cryptoApi && typeof cryptoApi.randomUUID === 'function') return cryptoApi.randomUUID();
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
-}
 
 /**
  * Owns one page translation run: DOM traversal, batching, progress, restore.
@@ -114,7 +109,7 @@ export class PageTranslationController {
       from: settings.sourceLanguage,
       to: settings.targetLanguage,
       engine: settings.engine,
-      context: `page:${createContextId()}`,
+      context: `page:${newContextId()}`,
       send: this.sendBatch,
       ...(this.sendCancel ? { sendCancel: this.sendCancel } : {}),
     });

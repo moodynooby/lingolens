@@ -59,17 +59,22 @@ function createSelectionMenu(): void {
 /** Locale the current menu title was built with; menus are immutable once created. */
 let menuLocale: string | null = null;
 
-function refreshSelectionMenu(): void {
+/** Rebuild the menu from scratch; removeAll is the only way to change its title. */
+function rebuildSelectionMenu(): void {
   if (!menus) return;
-  const locale = getResolvedLocale();
-  if (locale === menuLocale) return;
-  menuLocale = locale;
-
   try {
     menus.removeAll(() => createSelectionMenu());
   } catch {
     createSelectionMenu();
   }
+}
+
+function refreshSelectionMenu(): void {
+  if (!menus) return;
+  const locale = getResolvedLocale();
+  if (locale === menuLocale) return;
+  menuLocale = locale;
+  rebuildSelectionMenu();
 }
 
 /**
@@ -133,6 +138,23 @@ async function activeTabId(): Promise<number | undefined> {
   }
 }
 
+/** Run one page command through the content script, reporting failures as results. */
+async function forwardPageRequest(
+  data: { tabId?: number },
+  message: 'page.translate' | 'page.restore',
+): Promise<RequestResult> {
+  const tabId = data.tabId ?? (await activeTabId());
+  if (tabId === undefined) return NO_ACTIVE_TAB;
+
+  try {
+    await ensureContentScript(tabId);
+    await messenger.sendMessage(message, undefined, tabId);
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: toErrorPayload(error) };
+  }
+}
+
 export default defineBackground(() => {
   // Registered synchronously, then resolved before the menu is first built.
   void syncInterfaceLanguage();
@@ -141,12 +163,7 @@ export default defineBackground(() => {
   browser.runtime.onInstalled.addListener(async () => {
     if (import.meta.env.DEV) console.info('[LingoLens] extension installed');
     await syncInterfaceLanguage();
-    if (!menus) return;
-    try {
-      menus.removeAll(() => createSelectionMenu());
-    } catch {
-      createSelectionMenu();
-    }
+    rebuildSelectionMenu();
   });
 
   // Listeners are registered synchronously at top level: MV3 workers restart
@@ -174,31 +191,13 @@ export default defineBackground(() => {
   });
 
   // Page requests are fire-and-confirm: the popup polls `page.getStatus`.
-  messenger.onMessage('page.requestTranslate', async ({ data }) => {
-    const tabId = data.tabId ?? (await activeTabId());
-    if (tabId === undefined) return NO_ACTIVE_TAB;
+  messenger.onMessage('page.requestTranslate', ({ data }) =>
+    forwardPageRequest(data, 'page.translate'),
+  );
 
-    try {
-      await ensureContentScript(tabId);
-      await messenger.sendMessage('page.translate', undefined, tabId);
-      return { ok: true } satisfies RequestResult;
-    } catch (error) {
-      return { ok: false, error: toErrorPayload(error) } satisfies RequestResult;
-    }
-  });
-
-  messenger.onMessage('page.requestRestore', async ({ data }) => {
-    const tabId = data.tabId ?? (await activeTabId());
-    if (tabId === undefined) return NO_ACTIVE_TAB;
-
-    try {
-      await ensureContentScript(tabId);
-      await messenger.sendMessage('page.restore', undefined, tabId);
-      return { ok: true } satisfies RequestResult;
-    } catch (error) {
-      return { ok: false, error: toErrorPayload(error) } satisfies RequestResult;
-    }
-  });
+  messenger.onMessage('page.requestRestore', ({ data }) =>
+    forwardPageRequest(data, 'page.restore'),
+  );
 
   messenger.onMessage('cache.clear', async ({ data }) => {
     try {

@@ -16,13 +16,15 @@ popup:
   readyTitle: Bereit zum Übersetzen
   autoSiteBlocked: Diese Website ist auf „Nie übersetzen“ gesetzt
   restore: Original anzeigen
-  browserExtension: Browser extension
-  showOriginal: Show original
+  browserExtension: Browser-Erweiterung
+  showOriginal: Original anzeigen
   retranslate: Retranslate
-  neverTranslateSiteActive: Never translate this site (active)
-  neverTranslateSite: Never translate this site
-  alwaysTranslateSiteActive: Always translate this site (active)
-  alwaysTranslateSite: Always translate this site
+  neverTranslateSiteActive: Diese Website nie übersetzen (aktiv)
+  neverTranslateSite: Diese Website nie übersetzen
+  alwaysTranslateSiteActive: Diese Website immer übersetzen (aktiv)
+  alwaysTranslateSite: Diese Website immer übersetzen
+  sourceLanguage: Ausgangssprache
+  targetLanguage: Zielsprache
 options:
   title: Einstellungen
   general: Allgemein
@@ -77,17 +79,17 @@ options:
   privacy: Datenschutz
   reportIssue: Problem melden
   improveTranslation: Übersetzung verbessern
-  generalDescription: Configure your default translation preferences.
-  defaultEngine: Default engine
-  mode: Default mode
+  generalDescription: Standardeinstellungen für die Übersetzung festlegen.
+  defaultEngine: Standard-Engine
+  mode: Standardmodus
   add: Add
-  modeAlways: Always translate
-  modeNever: Never translate
+  modeAlways: Immer übersetzen
+  modeNever: Nie übersetzen
   remove: Remove
-  configureShortcuts: Configure shortcuts
-  shortcutsNote: Shortcut names come from your browser.
+  configureShortcuts: Tastenkürzel einrichten
+  shortcutsNote: Die Namen der Tastenkürzel stammen vom Browser.
   description: Description
-  notSet: Not set
+  notSet: Nicht festgelegt
 common:
   loading: Lade…
 selection:
@@ -120,3 +122,6 @@ languages:
   auto: Auto
 theme:
   label: Theme
+  system: System
+  light: Hell
+  dark: Dunkel

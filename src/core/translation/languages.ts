@@ -59,18 +59,31 @@ function defaultLocale(): string {
   return globalThis.navigator?.language ?? 'en';
 }
 
+function createDisplayNames(locale: string): Intl.DisplayNames | null {
+  try {
+    return new Intl.DisplayNames([locale], { type: 'language' });
+  } catch {
+    // Invalid locale tags must not break the picker.
+    return null;
+  }
+}
+
+/** Malformed codes make `of` throw, so every lookup falls back to the code. */
+function displayLabel(display: Intl.DisplayNames | null, code: string): string {
+  if (!display) return code;
+  try {
+    return display.of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
 /**
  * Localized display name for a language code. Malformed codes fall back to the
  * code itself; well-formed but unknown codes get ICU's own placeholder label.
  */
 export function getLanguageLabel(code: string, locale: string = defaultLocale()): string {
-  try {
-    const display = new Intl.DisplayNames([locale], { type: 'language' });
-    return display.of(code) ?? code;
-  } catch {
-    // Invalid locale tags or unknown codes must not break the picker.
-    return code;
-  }
+  return displayLabel(createDisplayNames(locale), code);
 }
 
 export interface LanguageOption {
@@ -79,5 +92,7 @@ export interface LanguageOption {
 }
 
 export function languageOptions(locale?: string): LanguageOption[] {
-  return languageCodes.map((code) => ({ value: code, label: getLanguageLabel(code, locale) }));
+  // One formatter for the whole list: building one per code is needlessly slow.
+  const display = createDisplayNames(locale ?? defaultLocale());
+  return languageCodes.map((code) => ({ value: code, label: displayLabel(display, code) }));
 }

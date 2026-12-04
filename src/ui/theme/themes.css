@@ -17,12 +17,10 @@
   --ll-surface: light-dark(var(--ll-neutral-0), var(--ll-neutral-900));
   --ll-surface-raised: light-dark(oklch(100% 0 0), var(--ll-neutral-800));
   --ll-surface-sunken: light-dark(var(--ll-neutral-100), oklch(21% 0.008 35));
-  --ll-surface-overlay: light-dark(oklch(100% 0 0 / 0.92), oklch(20% 0.008 35 / 0.94));
 
   --ll-text: light-dark(var(--ll-neutral-900), var(--ll-neutral-50));
   --ll-text-muted: light-dark(var(--ll-neutral-500), var(--ll-neutral-400));
   --ll-text-subtle: light-dark(var(--ll-neutral-400), var(--ll-neutral-500));
-  --ll-text-inverse: light-dark(var(--ll-neutral-0), var(--ll-neutral-950));
 
   --ll-border: light-dark(oklch(89% 0.01 70 / 0.9), oklch(34% 0.01 45 / 0.9));
   --ll-border-muted: light-dark(oklch(92% 0.008 75), oklch(28% 0.008 40));
@@ -37,7 +35,6 @@
 
   --ll-danger: light-dark(var(--ll-red-500), oklch(72% 0.16 25));
   --ll-danger-subtle: light-dark(var(--ll-red-100), oklch(30% 0.06 25 / 0.6));
-  --ll-danger-contrast: light-dark(white, oklch(18% 0.02 25));
 
   --ll-success: light-dark(var(--ll-green-600), var(--ll-green-300));
   --ll-success-subtle: light-dark(var(--ll-green-100), oklch(30% 0.05 155 / 0.55));
@@ -50,9 +47,6 @@
   --ll-shadow-2:
     0 8px 24px -4px light-dark(oklch(28% 0.02 60 / 0.12), oklch(0% 0 0 / 0.45)),
     0 2px 6px -2px light-dark(oklch(28% 0.02 60 / 0.08), oklch(0% 0 0 / 0.25));
-  --ll-shadow-popover:
-    0 16px 40px -8px light-dark(oklch(28% 0.02 60 / 0.18), oklch(0% 0 0 / 0.55)),
-    0 4px 12px -2px light-dark(oklch(28% 0.02 60 / 0.1), oklch(0% 0 0 / 0.3));
 }
 
 :root[data-theme="light"],

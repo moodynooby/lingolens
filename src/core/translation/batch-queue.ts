@@ -1,7 +1,6 @@
 import { TranslationError } from './errors';
 
 export interface BatchQueueOptions {
-  /** Flush as soon as this many texts are queued. */
   maxBatchSize?: number;
   /** Flush this long after the first queued text. */
   flushDelayMs?: number;
@@ -64,7 +63,6 @@ export class BatchQueue {
     });
   }
 
-  /** Send everything queued right now, in one batch. */
   async flush(): Promise<void> {
     this.clearTimer();
     if (this.pending.length === 0) return;

@@ -16,13 +16,15 @@ popup:
   readyTitle: 准备翻译
   autoSiteBlocked: 此网站已设置为从不翻译
   restore: 显示原文
-  browserExtension: Browser extension
-  showOriginal: Show original
+  browserExtension: 浏览器扩展
+  showOriginal: 显示原文
   retranslate: Retranslate
-  neverTranslateSiteActive: Never translate this site (active)
-  neverTranslateSite: Never translate this site
-  alwaysTranslateSiteActive: Always translate this site (active)
-  alwaysTranslateSite: Always translate this site
+  neverTranslateSiteActive: 永不翻译此网站（已启用）
+  neverTranslateSite: 永不翻译此网站
+  alwaysTranslateSiteActive: 始终翻译此网站（已启用）
+  alwaysTranslateSite: 始终翻译此网站
+  sourceLanguage: 源语言
+  targetLanguage: 目标语言
 options:
   title: 设置
   general: 常规
@@ -77,17 +79,17 @@ options:
   privacy: 隐私
   reportIssue: 报告问题
   improveTranslation: 改进翻译
-  generalDescription: Configure your default translation preferences.
-  defaultEngine: Default engine
-  mode: Default mode
+  generalDescription: 配置默认翻译偏好。
+  defaultEngine: 默认翻译引擎
+  mode: 默认模式
   add: Add
-  modeAlways: Always translate
-  modeNever: Never translate
+  modeAlways: 始终翻译
+  modeNever: 永不翻译
   remove: Remove
-  configureShortcuts: Configure shortcuts
-  shortcutsNote: Shortcut names come from your browser.
+  configureShortcuts: 配置快捷键
+  shortcutsNote: 快捷键名称由浏览器提供。
   description: Description
-  notSet: Not set
+  notSet: 未设置
 common:
   loading: 加载中…
 selection:
@@ -120,3 +122,6 @@ languages:
   auto: Auto
 theme:
   label: Theme
+  system: 跟随系统
+  light: 浅色
+  dark: 深色

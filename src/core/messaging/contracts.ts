@@ -22,7 +22,6 @@ export interface TranslationBatchRequest {
   texts: string[];
   /** ISO 639-1 code or `auto`. */
   from: string;
-  /** ISO 639-1 code. */
   to: string;
   engine: EngineId;
   /** Groups requests for cancellation. */
@@ -37,9 +36,7 @@ export type PageState = 'idle' | 'translating' | 'translated' | 'error';
 
 export interface PageStatus {
   state: PageState;
-  /** Nodes/text chunks translated so far. */
   translatedCount: number;
-  /** Nodes/text chunks still queued or in flight. */
   pendingCount: number;
   /** Total observed = translated + pending (approximate). */
   totalCount: number;

@@ -1,12 +1,9 @@
 <script lang="ts">
-import { onMount } from 'svelte';
 import type { ThemePreference } from '@/core/settings/schema';
-import { settings } from '@/core/settings/store';
 import { t } from '@/ui/i18n.svelte';
+import { settingsStore } from '@/ui/stores/settings';
 
 let { compact = false }: { compact?: boolean } = $props();
-
-let preference = $state<ThemePreference>('system');
 
 const options: { value: ThemePreference; labelKey: string }[] = [
   { value: 'system', labelKey: 'theme.system' },
@@ -14,20 +11,8 @@ const options: { value: ThemePreference; labelKey: string }[] = [
   { value: 'dark', labelKey: 'theme.dark' },
 ];
 
-onMount(() => {
-  let unwatch: (() => void) | undefined;
-  void settings.getValue().then((s) => {
-    preference = s.theme;
-  });
-  unwatch = settings.watch((s) => {
-    preference = s.theme;
-  });
-  return () => unwatch?.();
-});
-
 function set(value: ThemePreference): void {
-  preference = value;
-  void settings.setTheme(value);
+  void settingsStore.patch({ theme: value });
 }
 </script>
 
@@ -36,8 +21,8 @@ function set(value: ThemePreference): void {
     <button
       type="button"
       role="radio"
-      aria-checked={preference === option.value}
-      class:active={preference === option.value}
+      aria-checked={$settingsStore.theme === option.value}
+      class:active={$settingsStore.theme === option.value}
       onclick={() => set(option.value)}
     >
       {t(option.labelKey)}

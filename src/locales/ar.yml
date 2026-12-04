@@ -16,13 +16,15 @@ popup:
   readyTitle: جاهز للترجمة
   autoSiteBlocked: تم ضبط هذا الموقع على عدم الترجمة
   restore: استعادة
-  browserExtension: Browser extension
-  showOriginal: Show original
+  browserExtension: إضافة المتصفح
+  showOriginal: إظهار الأصل
   retranslate: Retranslate
-  neverTranslateSiteActive: Never translate this site (active)
-  neverTranslateSite: Never translate this site
-  alwaysTranslateSiteActive: Always translate this site (active)
-  alwaysTranslateSite: Always translate this site
+  neverTranslateSiteActive: عدم ترجمة هذا الموقع مطلقًا (مفعّل)
+  neverTranslateSite: عدم ترجمة هذا الموقع مطلقًا
+  alwaysTranslateSiteActive: ترجمة هذا الموقع دائمًا (مفعّل)
+  alwaysTranslateSite: ترجمة هذا الموقع دائمًا
+  sourceLanguage: لغة المصدر
+  targetLanguage: لغة الهدف
 options:
   title: إعدادات
   general: عام
@@ -77,17 +79,17 @@ options:
   privacy: خصوصية
   reportIssue: إبلاغ عن مشكلة
   improveTranslation: تحسين الترجمة
-  generalDescription: Configure your default translation preferences.
-  defaultEngine: Default engine
-  mode: Default mode
+  generalDescription: اضبط تفضيلات الترجمة الافتراضية.
+  defaultEngine: المحرك الافتراضي
+  mode: الوضع الافتراضي
   add: Add
-  modeAlways: Always translate
-  modeNever: Never translate
+  modeAlways: الترجمة دائمًا
+  modeNever: عدم الترجمة مطلقًا
   remove: Remove
-  configureShortcuts: Configure shortcuts
-  shortcutsNote: Shortcut names come from your browser.
+  configureShortcuts: إعداد الاختصارات
+  shortcutsNote: تأتي أسماء الاختصارات من المتصفح.
   description: Description
-  notSet: Not set
+  notSet: غير محدد
 common:
   loading: جاري التحميل…
 selection:
@@ -120,3 +122,6 @@ languages:
   auto: Auto
 theme:
   label: Theme
+  system: النظام
+  light: فاتح
+  dark: داكن

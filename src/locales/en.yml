@@ -23,6 +23,8 @@ popup:
   neverTranslateSite: Never translate this site
   alwaysTranslateSiteActive: Always translate this site (active)
   alwaysTranslateSite: Always translate this site
+  sourceLanguage: Source language
+  targetLanguage: Target language
 options:
   title: Settings
   general: General
@@ -120,3 +122,6 @@ languages:
   auto: Auto
 theme:
   label: Theme
+  system: System
+  light: Light
+  dark: Dark

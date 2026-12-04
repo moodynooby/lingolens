@@ -16,13 +16,15 @@ popup:
   readyTitle: Prêt à traduire
   autoSiteBlocked: Ce site est configuré pour ne jamais être traduit
   restore: Afficher l’original
-  browserExtension: Browser extension
-  showOriginal: Show original
+  browserExtension: Extension de navigateur
+  showOriginal: Afficher l'original
   retranslate: Retranslate
-  neverTranslateSiteActive: Never translate this site (active)
-  neverTranslateSite: Never translate this site
-  alwaysTranslateSiteActive: Always translate this site (active)
-  alwaysTranslateSite: Always translate this site
+  neverTranslateSiteActive: Ne jamais traduire ce site (actif)
+  neverTranslateSite: Ne jamais traduire ce site
+  alwaysTranslateSiteActive: Toujours traduire ce site (actif)
+  alwaysTranslateSite: Toujours traduire ce site
+  sourceLanguage: Langue source
+  targetLanguage: Langue cible
 options:
   title: Paramètres
   general: Général
@@ -77,17 +79,17 @@ options:
   privacy: Confidentialité
   reportIssue: Signaler un problème
   improveTranslation: Améliorer la traduction
-  generalDescription: Configure your default translation preferences.
-  defaultEngine: Default engine
-  mode: Default mode
+  generalDescription: Configurez vos préférences de traduction par défaut.
+  defaultEngine: Moteur par défaut
+  mode: Mode par défaut
   add: Add
-  modeAlways: Always translate
-  modeNever: Never translate
+  modeAlways: Toujours traduire
+  modeNever: Ne jamais traduire
   remove: Remove
-  configureShortcuts: Configure shortcuts
-  shortcutsNote: Shortcut names come from your browser.
+  configureShortcuts: Configurer les raccourcis
+  shortcutsNote: Les noms des raccourcis proviennent du navigateur.
   description: Description
-  notSet: Not set
+  notSet: Non défini
 common:
   loading: Chargement…
 selection:
@@ -120,3 +122,6 @@ languages:
   auto: Auto
 theme:
   label: Theme
+  system: Système
+  light: Clair
+  dark: Sombre

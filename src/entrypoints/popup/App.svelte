@@ -5,21 +5,21 @@ import type { PageStatus, TranslationErrorPayload } from '@/core/messaging/contr
 import { messenger } from '@/core/messaging/messenger';
 import {
   defaultSettings,
-  engineIds,
-  normalizeSettings,
   type Settings,
+  type SiteRule,
+  type SiteRuleMode,
 } from '@/core/settings/schema';
-import { settings, updateSettings } from '@/core/settings/store';
-import { canSwapLanguages, swapLanguages } from '@/core/translation/language-pair';
 import { getLanguageLabel, languageOptions } from '@/core/translation/languages';
 import { sitePatternForUrl, siteRuleModeForPattern } from '@/features/site-rules/for-url';
 import { requestOriginPermission } from '@/features/site-rules/permissions';
+import { removeSiteRule, upsertSiteRule } from '@/features/site-rules/rules';
 import Button from '@/ui/components/Button.svelte';
 import Logo from '@/ui/components/Logo.svelte';
+import ThemeToggle from '@/ui/components/ThemeToggle.svelte';
 import { ERROR_MESSAGE_KEYS } from '@/ui/error-messages';
 import { applyDocumentLanguage, getResolvedLocale, t } from '@/ui/i18n.svelte';
 import Icon from '@/ui/icons/Icon.svelte';
-import type { IconName } from '@/ui/icons/paths';
+import { settingsStore } from '@/ui/stores/settings';
 
 type UiPageState = PageStatus['state'] | 'restricted';
 
@@ -31,14 +31,6 @@ interface UiStatus {
   totalCount: number;
 }
 
-const themeOrder = ['system', 'light', 'dark'] as const;
-
-const engineIcons = {
-  google: 'brandGoogle',
-  bing: 'brandBing',
-  yandex: 'brandYandex',
-} as const satisfies Record<Settings['engine'], IconName>;
-
 let currentSettings = $state<Settings>(defaultSettings);
 let pageState = $state<UiStatus>({
   state: 'idle',
@@ -48,7 +40,7 @@ let pageState = $state<UiStatus>({
 });
 let busy = $state(false);
 let actionError = $state<TranslationErrorPayload | null>(null);
-let noticeKey = $state<string | null>(null);
+let noticeKey = $state<'popup.permissionNeeded' | null>(null);
 let tabId = $state<number | undefined>(undefined);
 let tabUrl = $state('');
 
@@ -57,7 +49,7 @@ const isRestricted = $derived(status === 'restricted');
 const isTranslating = $derived(status === 'translating');
 const isTranslated = $derived(status === 'translated');
 const canTranslate = $derived(Boolean(tabId) && !busy && !isRestricted && !isTranslating);
-const progress = $derived.by(() => {
+const progressPercent = $derived.by(() => {
   const total = pageState.totalCount;
   if (total <= 0) return 0;
   return Math.round((pageState.translatedCount / total) * 100);
@@ -69,30 +61,16 @@ const sourceOptions = $derived([
 ]);
 const targetOptions = $derived(languageOptions());
 
-const targetLanguageLabel = $derived(
-  getLanguageLabel(currentSettings.targetLanguage, getResolvedLocale()),
-);
-
-const swapEnabled = $derived(canSwapLanguages(currentSettings.sourceLanguage) && !busy);
+const sourceLanguage = $derived(currentSettings.sourceLanguage);
+const targetLanguage = $derived(currentSettings.targetLanguage);
+const targetLanguageLabel = $derived(getLanguageLabel(targetLanguage, getResolvedLocale()));
 
 const sitePattern = $derived(sitePatternForUrl(tabUrl));
-const siteMode = $derived(
-  sitePattern ? siteRuleModeForPattern(currentSettings, sitePattern) : null,
-);
-const autoSiteOn = $derived(siteMode === 'always');
-const autoSiteBlocked = $derived(siteMode === 'never');
-
-const themeKey = $derived(
-  currentSettings.theme === 'light'
-    ? 'options.themeLight'
-    : currentSettings.theme === 'dark'
-      ? 'options.themeDark'
-      : 'options.themeSystem',
-);
-const themeLabel = $derived(`${t('options.theme')}: ${t(themeKey)}`);
-const themeIcon = $derived<IconName>(
-  currentSettings.theme === 'light' ? 'sun' : currentSettings.theme === 'dark' ? 'moon' : 'monitor',
-);
+const siteRule = $derived.by((): Pick<SiteRule, 'pattern' | 'mode'> | null => {
+  if (!sitePattern) return null;
+  const mode = siteRuleModeForPattern(currentSettings, sitePattern);
+  return mode ? { pattern: sitePattern, mode } : null;
+});
 
 const primaryLabel = $derived(
   isTranslating
@@ -103,31 +81,25 @@ const primaryLabel = $derived(
 );
 
 onMount(() => {
-  let unwatchSettings: (() => void) | undefined;
-  let pollTimer: ReturnType<typeof setInterval> | undefined;
+  const unwatchSettings = settingsStore.subscribe((next) => {
+    currentSettings = next;
+    applyDocumentLanguage(next.uiLanguage);
+  });
 
-  void (async () => {
-    await hydrate();
-    unwatchSettings = settings.watch((next) => {
-      currentSettings = normalizeSettings(next ?? defaultSettings);
-      applyDocumentLanguage(currentSettings.uiLanguage);
-    });
-  })();
+  void hydrate();
 
-  pollTimer = setInterval(() => {
+  const pollTimer = setInterval(() => {
     if (!tabId || isRestricted || (!isTranslating && !busy)) return;
     void refreshStatus();
   }, 800);
 
   return () => {
-    unwatchSettings?.();
-    if (pollTimer) clearInterval(pollTimer);
+    unwatchSettings();
+    clearInterval(pollTimer);
   };
 });
 
 async function hydrate(): Promise<void> {
-  currentSettings = normalizeSettings(await settings.getValue());
-  applyDocumentLanguage(currentSettings.uiLanguage);
   const tab = await getActiveTab();
   tabId = tab?.id;
   tabUrl = tab?.url ?? '';
@@ -166,7 +138,7 @@ async function refreshStatus(): Promise<void> {
 }
 
 async function patchSetting(patch: Partial<Settings>): Promise<void> {
-  currentSettings = await updateSettings(patch);
+  currentSettings = await settingsStore.patch(patch);
   applyDocumentLanguage(currentSettings.uiLanguage);
 }
 
@@ -191,7 +163,7 @@ async function translate(): Promise<void> {
   }
 }
 
-async function restore(): Promise<void> {
+async function showOriginal(): Promise<void> {
   if (!tabId) return;
   busy = true;
   actionError = null;
@@ -206,51 +178,36 @@ async function restore(): Promise<void> {
   }
 }
 
-async function retry(): Promise<void> {
-  if (status === 'translated' || status === 'error') await restore();
+async function retranslate(): Promise<void> {
+  if (status === 'translated' || status === 'error') await showOriginal();
   await translate();
 }
 
-async function swapLangs(): Promise<void> {
-  if (!swapEnabled) return;
-  await patchSetting(swapLanguages(currentSettings));
+async function saveRoute(
+  patch: Partial<Pick<Settings, 'sourceLanguage' | 'targetLanguage'>>,
+): Promise<void> {
+  await patchSetting(patch);
 }
 
-async function cycleTheme(): Promise<void> {
-  const index = themeOrder.indexOf(currentSettings.theme);
-  const next = themeOrder[(index + 1) % themeOrder.length] ?? 'system';
-  await patchSetting({ theme: next });
-}
+async function toggleSiteRule(mode: SiteRuleMode): Promise<void> {
+  if (!sitePattern || busy) return;
+  noticeKey = null;
 
-async function toggleAutoSite(): Promise<void> {
-  if (!sitePattern || autoSiteBlocked || busy) return;
-
-  if (autoSiteOn) {
-    await patchSetting({
-      siteRules: currentSettings.siteRules.filter(
-        (rule) => !(rule.pattern === sitePattern && rule.mode === 'always'),
-      ),
-    });
+  if (siteRule?.mode === mode) {
+    await patchSetting({ siteRules: removeSiteRule(currentSettings.siteRules, sitePattern) });
     return;
   }
 
   // Must be the first await in this handler: the permission prompt needs the
   // click's user gesture.
-  const granted = await requestOriginPermission(sitePattern);
-  if (!granted) {
+  if (mode === 'always' && !(await requestOriginPermission(sitePattern))) {
     noticeKey = 'popup.permissionNeeded';
     return;
   }
 
-  noticeKey = null;
   await patchSetting({
-    autoTranslate: true,
-    siteRules: [
-      ...currentSettings.siteRules.filter(
-        (rule) => !(rule.pattern === sitePattern && rule.mode === 'always'),
-      ),
-      { id: crypto.randomUUID(), pattern: sitePattern, mode: 'always' },
-    ],
+    siteRules: upsertSiteRule(currentSettings.siteRules, sitePattern, mode, crypto.randomUUID()),
+    ...(mode === 'always' ? { autoTranslate: true } : {}),
   });
 }
 
@@ -278,12 +235,6 @@ function errorMessage(error: TranslationErrorPayload | null | undefined): string
 }
 
 const displayError = $derived(errorMessage(actionError ?? pageState.error));
-const hint = $derived.by((): { text: string; tone: 'error' | 'muted'; icon: IconName } | null => {
-  if (displayError) return { text: displayError, tone: 'error', icon: 'alert' };
-  if (noticeKey) return { text: t(noticeKey), tone: 'muted', icon: 'alert' };
-  if (isRestricted) return { text: t('popup.restricted'), tone: 'muted', icon: 'lock' };
-  return null;
-});
 </script>
 <main class="popup">
   <header class="hero">
@@ -325,7 +276,7 @@ const hint = $derived.by((): { text: string; tone: 'error' | 'muted'; icon: Icon
         <select
           value={sourceLanguage}
           aria-label={t('popup.sourceLanguage')}
-          onchange={(e) => { sourceLanguage = (e.currentTarget as HTMLSelectElement).value; void saveRoute(); }}
+          onchange={(e) => void saveRoute({ sourceLanguage: (e.currentTarget as HTMLSelectElement).value })}
         >
           {#each sourceOptions as option (option.value)}
             <option value={option.value}>{option.label}</option>
@@ -340,7 +291,7 @@ const hint = $derived.by((): { text: string; tone: 'error' | 'muted'; icon: Icon
         <select
           value={targetLanguage}
           aria-label={t('popup.targetLanguage')}
-          onchange={(e) => { targetLanguage = (e.currentTarget as HTMLSelectElement).value; void saveRoute(); }}
+          onchange={(e) => void saveRoute({ targetLanguage: (e.currentTarget as HTMLSelectElement).value })}
         >
           {#each targetOptions as option (option.value)}
             <option value={option.value}>{option.label}</option>
@@ -350,10 +301,15 @@ const hint = $derived.by((): { text: string; tone: 'error' | 'muted'; icon: Icon
     </div>
   </section>
 
-  {#if status === 'error'}
+  {#if displayError}
     <p class="error-banner" role="status">
       <Icon name="warning" size={14} />
-      <span>{errorMessage}</span>
+      <span>{displayError}</span>
+    </p>
+  {:else if noticeKey}
+    <p class="notice-banner" role="status">
+      <Icon name="lock" size={14} />
+      <span>{t(noticeKey)}</span>
     </p>
   {/if}
 
@@ -373,7 +329,7 @@ const hint = $derived.by((): { text: string; tone: 'error' | 'muted'; icon: Icon
         variant="primary"
         size="md"
         disabled={!canTranslate}
-        onclick={status === 'error' ? retry : translate}
+        onclick={status === 'error' ? retranslate : translate}
       >
         <Icon name={status === 'error' ? 'refresh' : 'translate'} size={15} />
         {primaryLabel}
@@ -428,7 +384,6 @@ const hint = $derived.by((): { text: string; tone: 'error' | 'muted'; icon: Icon
     color: var(--ll-text);
   }
 
-  /* Hero */
   .hero {
     display: flex;
     flex-direction: column;
@@ -575,7 +530,6 @@ const hint = $derived.by((): { text: string; tone: 'error' | 'muted'; icon: Icon
     white-space: nowrap;
   }
 
-  /* Route panel */
   .panel {
     background: var(--ll-surface);
     border: 1px solid var(--ll-border);
@@ -645,7 +599,6 @@ const hint = $derived.by((): { text: string; tone: 'error' | 'muted'; icon: Icon
     color: var(--ll-text-subtle);
   }
 
-  /* Error */
   .error-banner {
     margin: 0;
     display: flex;
@@ -665,7 +618,25 @@ const hint = $derived.by((): { text: string; tone: 'error' | 'muted'; icon: Icon
     margin-top: 1px;
   }
 
-  /* Action */
+  .notice-banner {
+    margin: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: var(--ll-radius-md);
+    background: var(--ll-surface-sunken);
+    color: var(--ll-text-muted);
+    font-size: var(--ll-text-xs);
+    line-height: var(--ll-leading-normal);
+    border: 1px solid var(--ll-border-muted);
+  }
+
+  .notice-banner > :global(svg) {
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
   .action-area {
     display: flex;
   }
@@ -685,7 +656,6 @@ const hint = $derived.by((): { text: string; tone: 'error' | 'muted'; icon: Icon
     width: 100%;
   }
 
-  /* Progress */
   .progress {
     height: 2px;
     background: transparent;
@@ -707,7 +677,6 @@ const hint = $derived.by((): { text: string; tone: 'error' | 'muted'; icon: Icon
     visibility: hidden;
   }
 
-  /* Footer */
   .footer-bar {
     display: flex;
     gap: 2px;

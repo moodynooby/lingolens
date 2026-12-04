@@ -1,10 +1,9 @@
-import { Scheduler } from 'anylang/esm/scheduling/Scheduler';
-import { SchedulerWithCache } from 'anylang/esm/scheduling/SchedulerWithCache';
 import { YandexTranslator } from 'anylang/esm/translators/unstable/YandexTranslator';
-import { IdbTranslationCache } from '@/core/translation/cache';
+import type { IdbTranslationCache } from '@/core/translation/cache';
 import type { TranslationEngine, TranslationRequest } from '@/core/translation/engine';
 import { classifyProviderError, TranslationError } from '@/core/translation/errors';
 import { withTimeout } from '@/core/translation/timeout';
+import { createScheduledCache, translateTexts } from './scheduled';
 
 export interface YandexEngineOptions {
   translatorOptions?: ConstructorParameters<typeof YandexTranslator>[0];
@@ -29,12 +28,10 @@ const DEFAULT_COOLDOWN_MS = 60_000;
  */
 export function createYandexEngine(options: YandexEngineOptions = {}): TranslationEngine {
   const translator = new YandexTranslator(options.translatorOptions);
-  const scheduler = new Scheduler(translator, {
-    translatePoolDelay: 50,
-    translateRetryAttemptLimit: 1,
+  const { cache, cached } = createScheduledCache('yandex', translator, {
+    cache: options.cache,
+    retryAttemptLimit: 1,
   });
-  const cache = options.cache ?? new IdbTranslationCache('yandex');
-  const cached = new SchedulerWithCache(scheduler, cache);
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const cooldownMs = options.cooldownMs ?? DEFAULT_COOLDOWN_MS;
   const now = options.now ?? Date.now;
@@ -45,7 +42,7 @@ export function createYandexEngine(options: YandexEngineOptions = {}): Translati
     label: 'Yandex Translate',
     supportsAutoFrom: true,
 
-    async translate({ texts, from, to, context }: TranslationRequest) {
+    async translate(request: TranslationRequest) {
       if (now() < cooldownUntil) {
         throw new TranslationError('rate_limited', 'Yandex is cooling down after a failure', {
           retryable: true,
@@ -54,7 +51,7 @@ export function createYandexEngine(options: YandexEngineOptions = {}): Translati
 
       try {
         const translated = await withTimeout(
-          Promise.all(texts.map((text) => cached.translate(text, from, to, { context }))),
+          translateTexts(cached, request),
           timeoutMs,
           () =>
             new TranslationError('rate_limited', `Yandex did not respond within ${timeoutMs}ms`, {
@@ -62,9 +59,7 @@ export function createYandexEngine(options: YandexEngineOptions = {}): Translati
             }),
         );
 
-        return {
-          texts: translated.map((value, index) => value || texts[index] || ''),
-        };
+        return { texts: translated };
       } catch (error) {
         cooldownUntil = now() + cooldownMs;
         throw classifyProviderError(error);

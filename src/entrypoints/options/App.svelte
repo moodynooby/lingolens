@@ -18,13 +18,15 @@ import {
   removeOriginPermission,
   requestOriginPermission,
 } from '@/features/site-rules/permissions';
+import { removeSiteRule, upsertSiteRule } from '@/features/site-rules/rules';
 import Button from '@/ui/components/Button.svelte';
 import Field from '@/ui/components/Field.svelte';
 import Logo from '@/ui/components/Logo.svelte';
 import Select from '@/ui/components/Select.svelte';
 import Switch from '@/ui/components/Switch.svelte';
-import ThemeToggle from '@/ui/components/ThemeToggle.svelte';
 import { applyDocumentLanguage, getResolvedLocale, supportedUiLocales, t } from '@/ui/i18n.svelte';
+import Icon from '@/ui/icons/Icon.svelte';
+import type { IconName } from '@/ui/icons/paths';
 import { settingsStore } from '@/ui/stores/settings';
 
 type Section = 'general' | 'appearance' | 'translation' | 'sites' | 'shortcuts' | 'about';
@@ -40,16 +42,21 @@ let commands = $state<{ name?: string; description?: string; shortcut?: string }
 let clearingCache = $state(false);
 let shortcutNotice = $state('');
 
-const sections: { id: Section; label: () => string }[] = [
-  { id: 'general', label: () => t('options.general') },
-  { id: 'appearance', label: () => t('options.appearance') },
-  { id: 'translation', label: () => t('options.translation') },
-  { id: 'sites', label: () => t('options.sites') },
-  { id: 'shortcuts', label: () => t('options.shortcuts') },
-  { id: 'about', label: () => t('options.about') },
+const sections: { id: Section; label: () => string; icon: IconName }[] = [
+  { id: 'general', label: () => t('options.general'), icon: 'settings' },
+  { id: 'appearance', label: () => t('options.appearance'), icon: 'monitor' },
+  { id: 'translation', label: () => t('options.translation'), icon: 'translate' },
+  { id: 'sites', label: () => t('options.sites'), icon: 'globe' },
+  { id: 'shortcuts', label: () => t('options.shortcuts'), icon: 'keyboard' },
+  { id: 'about', label: () => t('options.about'), icon: 'info' },
 ];
 
 const manifest = browser.runtime.getManifest();
+
+/** Chrome and Firefox keep extension shortcuts on different built-in pages. */
+const shortcutsUrl = browser.runtime.getURL('').startsWith('moz-extension:')
+  ? 'about:addons'
+  : 'chrome://extensions/shortcuts';
 
 const sourceLanguageOptions = $derived([
   { value: 'auto', label: t('options.autoDetect') },
@@ -61,9 +68,14 @@ const targetLanguageOptions = $derived(languageOptions());
 const engineOptions = $derived(
   engineIds.map((id) => ({
     value: id,
-    label: t(`options.engineNames.${id}` as never),
+    label: t(`engine.${id}`),
   })),
 );
+
+const siteModeOptions = $derived([
+  { value: 'always', label: t('options.modeAlways') },
+  { value: 'never', label: t('options.modeNever') },
+]);
 
 const themeOptions = $derived([
   { value: 'system', label: t('options.themeSystem') },
@@ -125,10 +137,7 @@ async function addSiteRule(): Promise<void> {
     sitePattern = '';
     return;
   }
-  const nextRules: SiteRule[] = [
-    ...settings.siteRules,
-    { id: crypto.randomUUID(), pattern, mode: siteMode },
-  ];
+  const nextRules = upsertSiteRule(settings.siteRules, pattern, siteMode, crypto.randomUUID());
   // Ask while the click gesture is still active, then persist either way: a
   // denied grant leaves the rule visible with a "Grant permission" button.
   if (siteMode === 'always') await requestOriginPermission(pattern);
@@ -137,10 +146,8 @@ async function addSiteRule(): Promise<void> {
   await refreshPermissions(nextRules);
 }
 
-async function removeSiteRule(rule: SiteRule): Promise<void> {
-  const nextRules = settings.siteRules.filter(
-    (r) => !(r.pattern === rule.pattern && r.mode === rule.mode),
-  );
+async function deleteRule(rule: SiteRule): Promise<void> {
+  const nextRules = removeSiteRule(settings.siteRules, rule.pattern);
   await patch({ siteRules: nextRules });
   await refreshPermissions(nextRules);
 }
@@ -167,7 +174,7 @@ async function clearCache(): Promise<void> {
 async function openShortcuts(): Promise<void> {
   shortcutNotice = '';
   try {
-    await browser.tabs.create({ url: 'chrome://extensions/shortcuts' });
+    await browser.tabs.create({ url: shortcutsUrl });
   } catch {
     // Firefox rejects this URL; the list below stays the source of truth.
     shortcutNotice = t('options.shortcutsUnavailable');
@@ -177,12 +184,9 @@ async function openShortcuts(): Promise<void> {
 onMount(() => {
   const unsub = settingsStore.subscribe((value) => {
     settings = value;
+    ready = true;
     applyDocumentLanguage(value.uiLanguage);
     void refreshPermissions(value.siteRules);
-  });
-
-  void settingsStore.init().then(() => {
-    ready = true;
   });
 
   const fromHash = sectionFromHash();
@@ -204,6 +208,15 @@ onMount(() => {
   };
 });
 </script>
+
+{#snippet sectionHeader(title: string, description: string)}
+  <header class="section-header">
+    <p class="section-eyebrow">{t('options.title')}</p>
+    <h1>{title}</h1>
+    <p class="section-desc">{description}</p>
+  </header>
+{/snippet}
+
 <div class="layout">
   <aside class="sidebar">
     <div class="sidebar-brand">
@@ -229,29 +242,33 @@ onMount(() => {
         </button>
       {/each}
     </nav>
-    <div class="sidebar-footer">
-      <ThemeToggle />
-    </div>
   </aside>
 
   <main class="content">
     {#if activeSection === 'general'}
       <section class="section">
-        <header class="section-header">
-          <p class="section-eyebrow">{t('options.title')}</p>
-          <h1>{t('options.general')}</h1>
-          <p class="section-desc">{t('options.generalDescription')}</p>
-        </header>
+        {@render sectionHeader(t('options.general'), t('options.generalDescription'))}
 
         <div class="card">
+          <div class="setting-row">
+            <Field label={t('options.sourceLanguage')} for="source-language">
+              <Select
+                id="source-language"
+                value={settings.sourceLanguage}
+                options={sourceLanguageOptions}
+                label={t('options.sourceLanguage')}
+                onchange={(value) => void patch({ sourceLanguage: value })}
+              />
+            </Field>
+          </div>
           <div class="setting-row">
             <Field label={t('options.targetLanguage')} for="target-language">
               <Select
                 id="target-language"
-                bind:value={settings.targetLanguage}
-                options={languageOptions}
+                value={settings.targetLanguage}
+                options={targetLanguageOptions}
                 label={t('options.targetLanguage')}
-                onchange={(v) => void save({ targetLanguage: v })}
+                onchange={(value) => void patch({ targetLanguage: value })}
               />
             </Field>
           </div>
@@ -259,10 +276,29 @@ onMount(() => {
             <Field label={t('options.defaultEngine')} for="default-engine">
               <Select
                 id="default-engine"
-                bind:value={settings.defaultEngine}
+                value={settings.engine}
                 options={engineOptions}
                 label={t('options.defaultEngine')}
-                onchange={(v) => void save({ defaultEngine: v as EngineId })}
+                onchange={(value) => void patch({ engine: value as EngineId })}
+              />
+            </Field>
+          </div>
+        </div>
+      </section>
+
+    {:else if activeSection === 'appearance'}
+      <section class="section">
+        {@render sectionHeader(t('options.appearance'), t('options.themeDescription'))}
+
+        <div class="card">
+          <div class="setting-row">
+            <Field label={t('options.theme')} for="theme">
+              <Select
+                id="theme"
+                value={settings.theme}
+                options={themeOptions}
+                label={t('options.theme')}
+                onchange={(value) => void patch({ theme: value as Settings['theme'] })}
               />
             </Field>
           </div>
@@ -270,40 +306,52 @@ onMount(() => {
             <Field label={t('options.uiLanguage')} for="ui-language">
               <Select
                 id="ui-language"
-                bind:value={settings.uiLanguage}
+                value={settings.uiLanguage}
                 options={uiLanguageOptions}
                 label={t('options.uiLanguage')}
-                onchange={(v) => void saveUiLanguage(v)}
+                onchange={(value) => void patch({ uiLanguage: value as UiLanguage })}
               />
             </Field>
           </div>
         </div>
+      </section>
+
+    {:else if activeSection === 'translation'}
+      <section class="section">
+        {@render sectionHeader(t('options.translation'), t('options.translationDescription'))}
 
         <div class="card">
           <div class="setting-row">
             <Switch
-              bind:checked={settings.selectionTranslation}
+              checked={settings.selectionTranslation}
               label={t('options.selectionTranslation')}
-              onchange={(checked) => void save({ selectionTranslation: checked })}
+              description={t('options.selectionTranslationDescription')}
+              onchange={(checked) => void patch({ selectionTranslation: checked })}
             />
           </div>
           <div class="setting-row">
             <Switch
-              bind:checked={settings.autoTranslate}
+              checked={settings.autoTranslate}
               label={t('options.autoTranslate')}
-              onchange={(checked) => void save({ autoTranslate: checked })}
+              description={t('options.autoTranslateDescription')}
+              onchange={(checked) => void patch({ autoTranslate: checked })}
             />
+          </div>
+          <div class="setting-row">
+            <div class="row-text">
+              <span class="row-label">{t('options.clearCache')}</span>
+              <span class="muted">{t('options.clearCacheDescription')}</span>
+            </div>
+            <Button variant="secondary" disabled={clearingCache} onclick={clearCache}>
+              {clearingCache ? t('common.loading') : t('options.clearCacheAction')}
+            </Button>
           </div>
         </div>
       </section>
 
     {:else if activeSection === 'sites'}
       <section class="section">
-        <header class="section-header">
-          <p class="section-eyebrow">{t('options.title')}</p>
-          <h1>{t('options.sites')}</h1>
-          <p class="section-desc">{t('options.sitesDescription')}</p>
-        </header>
+        {@render sectionHeader(t('options.sites'), t('options.sitesDescription'))}
 
         <div class="card">
           <form
@@ -327,9 +375,12 @@ onMount(() => {
               <Field label={t('options.mode')} for="site-mode">
                 <Select
                   id="site-mode"
-                  bind:value={siteMode}
+                  value={siteMode}
                   options={siteModeOptions}
                   label={t('options.mode')}
+                  onchange={(value) => {
+                    siteMode = value === 'never' ? 'never' : 'always';
+                  }}
                 />
               </Field>
             </div>
@@ -363,7 +414,7 @@ onMount(() => {
                   <Button
                     variant="ghost"
                     size="sm"
-                    onclick={() => void removeSiteRule(rule)}
+                    onclick={() => void deleteRule(rule)}
                   >
                     {t('options.remove')}
                   </Button>
@@ -376,11 +427,7 @@ onMount(() => {
 
     {:else if activeSection === 'shortcuts'}
       <section class="section">
-        <header class="section-header">
-          <p class="section-eyebrow">{t('options.title')}</p>
-          <h1>{t('options.shortcuts')}</h1>
-          <p class="section-desc">{t('options.shortcutsDescription')}</p>
-        </header>
+        {@render sectionHeader(t('options.shortcuts'), t('options.shortcutsDescription'))}
 
         <div class="card list-card">
           {#if commands.length === 0}
@@ -414,11 +461,7 @@ onMount(() => {
 
     {:else if activeSection === 'about'}
       <section class="section">
-        <header class="section-header">
-          <p class="section-eyebrow">{t('options.title')}</p>
-          <h1>{t('options.about')}</h1>
-          <p class="section-desc">{t('options.aboutDescription')}</p>
-        </header>
+        {@render sectionHeader(t('options.about'), t('options.aboutDescription'))}
 
         <div class="card">
           <div class="about-row">
@@ -443,7 +486,6 @@ onMount(() => {
     background: var(--ll-bg-canvas, var(--ll-bg));
   }
 
-  /* Sidebar */
   .sidebar {
     position: sticky;
     top: 0;
@@ -554,12 +596,6 @@ onMount(() => {
     white-space: nowrap;
   }
 
-  .sidebar-footer {
-    padding: 12px 4px 0;
-    border-top: 1px solid var(--ll-border-muted);
-  }
-
-  /* Content */
   .content {
     padding: 40px 48px 64px;
     max-width: 840px;
@@ -602,7 +638,6 @@ onMount(() => {
     max-width: 60ch;
   }
 
-  /* Cards */
   .card {
     background: var(--ll-surface);
     border: 1px solid var(--ll-border);
@@ -627,7 +662,6 @@ onMount(() => {
     max-width: 560px;
   }
 
-  /* Add rule form */
   .add-rule {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -680,7 +714,6 @@ onMount(() => {
     color: var(--ll-danger);
   }
 
-  /* Lists */
   .list-card {
     padding: 0;
   }
@@ -801,7 +834,6 @@ onMount(() => {
     border: 1px solid var(--ll-border-muted);
   }
 
-  /* About */
   .about-row {
     display: flex;
     align-items: baseline;
@@ -831,7 +863,6 @@ onMount(() => {
     font-size: var(--ll-text-xs);
   }
 
-  /* Responsive */
   @media (max-width: 760px) {
     .layout {
       grid-template-columns: 1fr;
@@ -857,10 +888,6 @@ onMount(() => {
 
     .nav-item {
       width: auto;
-    }
-
-    .sidebar-footer {
-      padding: 12px 0 0;
     }
 
     .content {

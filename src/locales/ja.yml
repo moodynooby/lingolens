@@ -16,13 +16,15 @@ popup:
   readyTitle: 翻訳の準備完了
   autoSiteBlocked: このサイトは翻訳しないに設定されています
   restore: 原文を表示
-  browserExtension: Browser extension
-  showOriginal: Show original
+  browserExtension: ブラウザ拡張機能
+  showOriginal: 原文を表示
   retranslate: Retranslate
-  neverTranslateSiteActive: Never translate this site (active)
-  neverTranslateSite: Never translate this site
-  alwaysTranslateSiteActive: Always translate this site (active)
-  alwaysTranslateSite: Always translate this site
+  neverTranslateSiteActive: このサイトを翻訳しない（有効）
+  neverTranslateSite: このサイトを翻訳しない
+  alwaysTranslateSiteActive: このサイトを常に翻訳する（有効）
+  alwaysTranslateSite: このサイトを常に翻訳する
+  sourceLanguage: 原文の言語
+  targetLanguage: 翻訳先の言語
 options:
   title: 設定
   general: 一般
@@ -77,17 +79,17 @@ options:
   privacy: プライバシー
   reportIssue: 問題を報告
   improveTranslation: 翻訳を改善
-  generalDescription: Configure your default translation preferences.
-  defaultEngine: Default engine
-  mode: Default mode
+  generalDescription: デフォルトの翻訳設定を構成します。
+  defaultEngine: デフォルトのエンジン
+  mode: デフォルトのモード
   add: Add
-  modeAlways: Always translate
-  modeNever: Never translate
+  modeAlways: 常に翻訳
+  modeNever: 翻訳しない
   remove: Remove
-  configureShortcuts: Configure shortcuts
-  shortcutsNote: Shortcut names come from your browser.
+  configureShortcuts: ショートカットを設定
+  shortcutsNote: ショートカット名はブラウザによって異なります。
   description: Description
-  notSet: Not set
+  notSet: 未設定
 common:
   loading: 読み込み中…
 selection:
@@ -120,3 +122,6 @@ languages:
   auto: Auto
 theme:
   label: Theme
+  system: システム
+  light: ライト
+  dark: ダーク

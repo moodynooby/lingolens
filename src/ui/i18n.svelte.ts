@@ -2,51 +2,30 @@ import {
   t as coreT,
   getLocaleDirection,
   getResolvedLocale,
-  getUiLanguage,
   onLocaleChange,
-  resolveUiLanguage,
   setUiLanguage as setCoreUiLanguage,
   supportedUiLocales,
   type UiLanguage,
   type UiLocaleCode,
 } from '@/core/i18n';
 
+/** Bumped by the core store so `t()` re-runs inside Svelte templates. */
 let localeVersion = $state(0);
-let resolvedLocale = $state<UiLocaleCode>(getResolvedLocale());
 
 onLocaleChange(() => {
-  resolvedLocale = getResolvedLocale();
   localeVersion += 1;
 });
 
-export function initUiI18n(language: UiLanguage) {
-  setCoreUiLanguage(language);
-  resolvedLocale = getResolvedLocale();
-}
-
-export function setUiLanguage(language: UiLanguage) {
-  initUiI18n(language);
-}
-
 export type { UiLanguage, UiLocaleCode };
-export {
-  getLocaleDirection,
-  getResolvedLocale,
-  getUiLanguage,
-  resolveUiLanguage,
-  supportedUiLocales,
-};
+export { getLocaleDirection, getResolvedLocale, supportedUiLocales };
 
 export function t(key: string, subs?: string | string[] | Record<string, string | number>): string {
-  // Read reactive state so Svelte tracks locale changes.
   void localeVersion;
-  void resolvedLocale;
   return coreT(key, subs);
 }
 
 export function applyDocumentLanguage(language: UiLanguage): UiLocaleCode {
-  const resolved = resolveUiLanguage(language);
-  setUiLanguage(language);
+  const resolved = setCoreUiLanguage(language);
   if (typeof document !== 'undefined') {
     document.documentElement.lang = resolved.replace('_', '-');
     document.documentElement.dir = getLocaleDirection(resolved);

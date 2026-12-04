@@ -6,6 +6,7 @@ import {
   SitePatternError,
   validateSitePattern,
 } from '@/features/site-rules/normalize';
+import { removeSiteRule, upsertSiteRule } from '@/features/site-rules/rules';
 
 function reasonOf(fn: () => unknown): string | undefined {
   try {
@@ -124,5 +125,27 @@ describe('shouldAutoTranslate', () => {
     expect(shouldAutoTranslate(settings, 'chrome://extensions/')).toBe(false);
     expect(shouldAutoTranslate(settings, 'moz-extension://abc/page.html')).toBe(false);
     expect(shouldAutoTranslate(settings, 'file:///tmp/a.html')).toBe(false);
+  });
+});
+
+describe('site rule mutations', () => {
+  it('adds a rule without touching other hosts', () => {
+    const next = upsertSiteRule([always('a')], 'b', 'always', 'new');
+    expect(next).toEqual([always('a'), { id: 'new', pattern: 'b', mode: 'always' }]);
+  });
+
+  it('replaces the opposite mode instead of storing both', () => {
+    const next = upsertSiteRule([always('a'), always('b')], 'a', 'never', 'n');
+    expect(next).toEqual([always('b'), never('a', 'n')]);
+  });
+
+  it('updates a host to a new mode in place', () => {
+    const next = upsertSiteRule([always('a')], 'a', 'never', 'next');
+    expect(next).toEqual([never('a', 'next')]);
+  });
+
+  it('removes every rule for a host and keeps the rest', () => {
+    const rules = [always('a'), never('a', 'n2'), always('b')];
+    expect(removeSiteRule(rules, 'a')).toEqual([always('b')]);
   });
 });
